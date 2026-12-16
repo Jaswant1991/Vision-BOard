@@ -1,0 +1,430 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function validStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function validTimestampsOnCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function validTimestampsOnUpdate(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // 1. User Profile
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             validStr(data.fullName, 1, 100) &&
+             data.preferredLanguage in ['en', 'hi'] &&
+             data.darkTheme is bool &&
+             data.remindersEnabled is bool &&
+             data.seededStarterData is bool;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'createdAt', 'updatedAt']) &&
+                       validTimestampsOnCreate(incoming()) &&
+                       isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       validTimestampsOnUpdate(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'updatedAt']);
+      allow delete: if isOwner(userId);
+
+      // 2. Vision Board Dreams
+      function isValidDream(data) {
+        return data.userId == userId &&
+               validStr(data.title, 1, 120) &&
+               validStr(data.category, 1, 60) &&
+               validStr(data.imageUri, 0, 1500) &&
+               validStr(data.whyImportant, 0, 600) &&
+               validStr(data.affirmation, 0, 300) &&
+               validStr(data.targetDate, 0, 30) &&
+               data.estimatedAmountInr is int && data.estimatedAmountInr >= 0 && data.estimatedAmountInr <= 10000000000 &&
+               data.priority in ['High', 'Medium', 'Low'] &&
+               data.status in ['Visualizing', 'In Progress', 'Achieved'] &&
+               data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+               data.centerFocus is bool &&
+               data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+               validStr(data.cardTintHex, 0, 16);
+      }
+
+      match /dreams/{dreamId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(dreamId);
+        allow create: if isOwner(userId) && isValidId(dreamId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'imageUri', 'whyImportant', 'affirmation', 'targetDate', 'estimatedAmountInr', 'priority', 'status', 'progressPercent', 'centerFocus', 'sortOrder', 'cardTintHex', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'imageUri', 'whyImportant', 'affirmation', 'targetDate', 'estimatedAmountInr', 'priority', 'status', 'progressPercent', 'centerFocus', 'sortOrder', 'cardTintHex', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidDream(incoming());
+        allow update: if isOwner(userId) && isValidId(dreamId) &&
+                         isValidDream(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'imageUri', 'whyImportant', 'affirmation', 'targetDate', 'estimatedAmountInr', 'priority', 'status', 'progressPercent', 'centerFocus', 'sortOrder', 'cardTintHex', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dreamId);
+      }
+
+      // 3. Personal Manifesto
+      function isValidManifesto(data) {
+        return data.userId == userId &&
+               data.year is int && data.year >= 2025 && data.year <= 2035 &&
+               validStr(data.whoAmI, 0, 1000) &&
+               validStr(data.personToBecome, 0, 1000) &&
+               validStr(data.lifePurpose, 0, 1000) &&
+               validStr(data.coreValues, 0, 1000) &&
+               validStr(data.familyVision, 0, 1000) &&
+               validStr(data.careerVision, 0, 1000) &&
+               validStr(data.financialDefinition, 0, 1000) &&
+               validStr(data.habitsToQuit, 0, 1000) &&
+               validStr(data.habitsToBuild, 0, 1000) &&
+               validStr(data.yearEndVision, 0, 1000) &&
+               validStr(data.manifestoText, 0, 6000);
+      }
+
+      match /manifestos/{manifestoId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(manifestoId);
+        allow create: if isOwner(userId) && isValidId(manifestoId) &&
+                         incoming().keys().hasAll(['userId', 'year', 'whoAmI', 'personToBecome', 'lifePurpose', 'coreValues', 'familyVision', 'careerVision', 'financialDefinition', 'habitsToQuit', 'habitsToBuild', 'yearEndVision', 'manifestoText', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'year', 'whoAmI', 'personToBecome', 'lifePurpose', 'coreValues', 'familyVision', 'careerVision', 'financialDefinition', 'habitsToQuit', 'habitsToBuild', 'yearEndVision', 'manifestoText', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidManifesto(incoming());
+        allow update: if isOwner(userId) && isValidId(manifestoId) &&
+                         isValidManifesto(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['year', 'whoAmI', 'personToBecome', 'lifePurpose', 'coreValues', 'familyVision', 'careerVision', 'financialDefinition', 'habitsToQuit', 'habitsToBuild', 'yearEndVision', 'manifestoText', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(manifestoId);
+      }
+
+      // 4. SMART Goals
+      function isValidGoal(data) {
+        return data.userId == userId &&
+               validStr(data.dreamId, 0, 128) &&
+               validStr(data.goalName, 1, 140) &&
+               validStr(data.category, 1, 60) &&
+               data.startValue is number &&
+               data.targetValue is number &&
+               data.currentValue is number &&
+               validStr(data.unit, 0, 40) &&
+               validStr(data.startDate, 0, 30) &&
+               validStr(data.targetDate, 0, 30) &&
+               data.priority in ['High', 'Medium', 'Low'] &&
+               validStr(data.whyMatters, 0, 800) &&
+               validStr(data.challenges, 0, 800) &&
+               validStr(data.resources, 0, 800) &&
+               validStr(data.actionPlan, 0, 1200) &&
+               validStr(data.remarks, 0, 600) &&
+               data.status in ['Not Started', 'In Progress', 'On Hold', 'Completed', 'Overdue'] &&
+               data.progressPercent is int && data.progressPercent >= 0 && data.progressPercent <= 100;
+      }
+
+      match /goals/{goalId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(goalId);
+        allow create: if isOwner(userId) && isValidId(goalId) &&
+                         incoming().keys().hasAll(['userId', 'dreamId', 'goalName', 'category', 'startValue', 'targetValue', 'currentValue', 'unit', 'startDate', 'targetDate', 'priority', 'whyMatters', 'challenges', 'resources', 'actionPlan', 'remarks', 'status', 'progressPercent', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dreamId', 'goalName', 'category', 'startValue', 'targetValue', 'currentValue', 'unit', 'startDate', 'targetDate', 'priority', 'whyMatters', 'challenges', 'resources', 'actionPlan', 'remarks', 'status', 'progressPercent', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidGoal(incoming());
+        allow update: if isOwner(userId) && isValidId(goalId) &&
+                         isValidGoal(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dreamId', 'goalName', 'category', 'startValue', 'targetValue', 'currentValue', 'unit', 'startDate', 'targetDate', 'priority', 'whyMatters', 'challenges', 'resources', 'actionPlan', 'remarks', 'status', 'progressPercent', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(goalId);
+      }
+
+      // 5. Action Planner Steps
+      function isValidAction(data) {
+        return data.userId == userId &&
+               validStr(data.goalId, 0, 128) &&
+               validStr(data.title, 1, 160) &&
+               data.frequency in ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annual'] &&
+               validStr(data.dueDate, 0, 30) &&
+               data.priority in ['High', 'Medium', 'Low'] &&
+               data.completed is bool &&
+               validStr(data.notes, 0, 500);
+      }
+
+      match /actions/{actionId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(actionId);
+        allow create: if isOwner(userId) && isValidId(actionId) &&
+                         incoming().keys().hasAll(['userId', 'goalId', 'title', 'frequency', 'dueDate', 'priority', 'completed', 'notes', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'goalId', 'title', 'frequency', 'dueDate', 'priority', 'completed', 'notes', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidAction(incoming());
+        allow update: if isOwner(userId) && isValidId(actionId) &&
+                         isValidAction(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['goalId', 'title', 'frequency', 'dueDate', 'priority', 'completed', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(actionId);
+      }
+
+      // 6. Habit Tracker
+      function isValidHabit(data) {
+        return data.userId == userId &&
+               validStr(data.name, 1, 120) &&
+               validStr(data.category, 1, 60) &&
+               data.targetDaysPerWeek is int && data.targetDaysPerWeek >= 1 && data.targetDaysPerWeek <= 7 &&
+               data.completedDates is list && data.completedDates.size() <= 400 &&
+               (data.completedDates.size() == 0 || data.completedDates[0] is string) &&
+               data.active is bool;
+      }
+
+      match /habits/{habitId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(habitId);
+        allow create: if isOwner(userId) && isValidId(habitId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'category', 'targetDaysPerWeek', 'completedDates', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'category', 'targetDaysPerWeek', 'completedDates', 'active', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidHabit(incoming());
+        allow update: if isOwner(userId) && isValidId(habitId) &&
+                         isValidHabit(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'targetDaysPerWeek', 'completedDates', 'active', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(habitId);
+      }
+
+      // 7. Daily Visualization Routine
+      function isValidRoutine(data) {
+        return data.userId == userId &&
+               validStr(data.dateKey, 8, 20) &&
+               data.morningVisionViewed is bool &&
+               data.manifestoRead is bool &&
+               data.affirmationsRead is bool &&
+               data.gratitudePracticed is bool &&
+               data.actionCommitted is bool &&
+               validStr(data.topPriorities, 0, 500) &&
+               data.eveningReviewed is bool &&
+               validStr(data.lessonsLearned, 0, 800) &&
+               validStr(data.tomorrowPlan, 0, 800) &&
+               data.completionPercent is int && data.completionPercent >= 0 && data.completionPercent <= 100;
+      }
+
+      match /routines/{dateKey} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow create: if isOwner(userId) && isValidId(dateKey) &&
+                         incoming().keys().hasAll(['userId', 'dateKey', 'morningVisionViewed', 'manifestoRead', 'affirmationsRead', 'gratitudePracticed', 'actionCommitted', 'topPriorities', 'eveningReviewed', 'lessonsLearned', 'tomorrowPlan', 'completionPercent', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dateKey', 'morningVisionViewed', 'manifestoRead', 'affirmationsRead', 'gratitudePracticed', 'actionCommitted', 'topPriorities', 'eveningReviewed', 'lessonsLearned', 'tomorrowPlan', 'completionPercent', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidRoutine(incoming());
+        allow update: if isOwner(userId) && isValidId(dateKey) &&
+                         isValidRoutine(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['morningVisionViewed', 'manifestoRead', 'affirmationsRead', 'gratitudePracticed', 'actionCommitted', 'topPriorities', 'eveningReviewed', 'lessonsLearned', 'tomorrowPlan', 'completionPercent', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      // 8. Finance Profile
+      function isValidFinanceProfile(data) {
+        return data.userId == userId &&
+               data.monthlyIncomeInr is int && data.monthlyIncomeInr >= 0 && data.monthlyIncomeInr <= 10000000000 &&
+               data.additionalIncomeInr is int && data.additionalIncomeInr >= 0 && data.additionalIncomeInr <= 10000000000 &&
+               data.monthlyExpensesInr is int && data.monthlyExpensesInr >= 0 && data.monthlyExpensesInr <= 10000000000 &&
+               data.emiInr is int && data.emiInr >= 0 && data.emiInr <= 10000000000 &&
+               data.totalDebtInr is int && data.totalDebtInr >= 0 && data.totalDebtInr <= 10000000000 &&
+               data.debtPaidInr is int && data.debtPaidInr >= 0 && data.debtPaidInr <= 10000000000 &&
+               data.monthlySavingsInr is int && data.monthlySavingsInr >= 0 && data.monthlySavingsInr <= 10000000000 &&
+               data.emergencyFundInr is int && data.emergencyFundInr >= 0 && data.emergencyFundInr <= 10000000000 &&
+               data.investmentContribInr is int && data.investmentContribInr >= 0 && data.investmentContribInr <= 10000000000 &&
+               data.annualSavingsTargetInr is int && data.annualSavingsTargetInr >= 0 && data.annualSavingsTargetInr <= 10000000000 &&
+               data.dreamHouseBudgetInr is int && data.dreamHouseBudgetInr >= 0 && data.dreamHouseBudgetInr <= 10000000000 &&
+               data.dreamCarBudgetInr is int && data.dreamCarBudgetInr >= 0 && data.dreamCarBudgetInr <= 10000000000 &&
+               data.travelBudgetInr is int && data.travelBudgetInr >= 0 && data.travelBudgetInr <= 10000000000;
+      }
+
+      match /finance_profile/{docId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow create: if isOwner(userId) && isValidId(docId) &&
+                         incoming().keys().hasAll(['userId', 'monthlyIncomeInr', 'additionalIncomeInr', 'monthlyExpensesInr', 'emiInr', 'totalDebtInr', 'debtPaidInr', 'monthlySavingsInr', 'emergencyFundInr', 'investmentContribInr', 'annualSavingsTargetInr', 'dreamHouseBudgetInr', 'dreamCarBudgetInr', 'travelBudgetInr', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'monthlyIncomeInr', 'additionalIncomeInr', 'monthlyExpensesInr', 'emiInr', 'totalDebtInr', 'debtPaidInr', 'monthlySavingsInr', 'emergencyFundInr', 'investmentContribInr', 'annualSavingsTargetInr', 'dreamHouseBudgetInr', 'dreamCarBudgetInr', 'travelBudgetInr', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidFinanceProfile(incoming());
+        allow update: if isOwner(userId) && isValidId(docId) &&
+                         isValidFinanceProfile(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['monthlyIncomeInr', 'additionalIncomeInr', 'monthlyExpensesInr', 'emiInr', 'totalDebtInr', 'debtPaidInr', 'monthlySavingsInr', 'emergencyFundInr', 'investmentContribInr', 'annualSavingsTargetInr', 'dreamHouseBudgetInr', 'dreamCarBudgetInr', 'travelBudgetInr', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      // 9. Finance Transactions
+      function isValidFinanceTx(data) {
+        return data.userId == userId &&
+               validStr(data.dateStr, 1, 30) &&
+               validStr(data.monthKey, 1, 20) &&
+               data.txType in ['Income', 'Expense', 'Saving', 'Investment', 'Debt Payment'] &&
+               validStr(data.category, 1, 60) &&
+               data.amountInr is int && data.amountInr >= 0 && data.amountInr <= 10000000000 &&
+               validStr(data.remarks, 0, 300);
+      }
+
+      match /finance_transactions/{txId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(txId);
+        allow create: if isOwner(userId) && isValidId(txId) &&
+                         incoming().keys().hasAll(['userId', 'dateStr', 'monthKey', 'txType', 'category', 'amountInr', 'remarks', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dateStr', 'monthKey', 'txType', 'category', 'amountInr', 'remarks', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidFinanceTx(incoming());
+        allow update: if isOwner(userId) && isValidId(txId) &&
+                         isValidFinanceTx(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dateStr', 'monthKey', 'txType', 'category', 'amountInr', 'remarks', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(txId);
+      }
+
+      // 10. Affirmations
+      function isValidAffirmation(data) {
+        return data.userId == userId &&
+               validStr(data.text, 1, 400) &&
+               validStr(data.category, 1, 50) &&
+               data.language in ['en', 'hi'] &&
+               data.favorite is bool &&
+               data.selectedToday is bool;
+      }
+
+      match /affirmations/{affId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(affId);
+        allow create: if isOwner(userId) && isValidId(affId) &&
+                         incoming().keys().hasAll(['userId', 'text', 'category', 'language', 'favorite', 'selectedToday', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'text', 'category', 'language', 'favorite', 'selectedToday', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidAffirmation(incoming());
+        allow update: if isOwner(userId) && isValidId(affId) &&
+                         isValidAffirmation(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['text', 'category', 'language', 'favorite', 'selectedToday', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(affId);
+      }
+
+      // 11. Gratitude Journal
+      function isValidJournal(data) {
+        return data.userId == userId &&
+               validStr(data.dateKey, 8, 20) &&
+               validStr(data.gratitude1, 0, 600) &&
+               validStr(data.gratitude2, 0, 600) &&
+               validStr(data.gratitude3, 0, 600) &&
+               validStr(data.goodDoneToday, 0, 600) &&
+               validStr(data.learnedToday, 0, 600) &&
+               validStr(data.biggestWin, 0, 600) &&
+               validStr(data.betterTomorrow, 0, 600);
+      }
+
+      match /journals/{dateKey} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow create: if isOwner(userId) && isValidId(dateKey) &&
+                         incoming().keys().hasAll(['userId', 'dateKey', 'gratitude1', 'gratitude2', 'gratitude3', 'goodDoneToday', 'learnedToday', 'biggestWin', 'betterTomorrow', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dateKey', 'gratitude1', 'gratitude2', 'gratitude3', 'goodDoneToday', 'learnedToday', 'biggestWin', 'betterTomorrow', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidJournal(incoming());
+        allow update: if isOwner(userId) && isValidId(dateKey) &&
+                         isValidJournal(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['gratitude1', 'gratitude2', 'gratitude3', 'goodDoneToday', 'learnedToday', 'biggestWin', 'betterTomorrow', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      // 12. Wheel of Life
+      function validScore(val) {
+        return val is int && val >= 1 && val <= 10;
+      }
+
+      function isValidWheel(data) {
+        return data.userId == userId &&
+               validStr(data.monthKey, 4, 20) &&
+               validScore(data.health) && validScore(data.family) &&
+               validScore(data.relationships) && validScore(data.career) &&
+               validScore(data.finance) && validScore(data.personalGrowth) &&
+               validScore(data.spirituality) && validScore(data.recreation) &&
+               validScore(data.desiredHealth) && validScore(data.desiredFamily) &&
+               validScore(data.desiredRelationships) && validScore(data.desiredCareer) &&
+               validScore(data.desiredFinance) && validScore(data.desiredPersonalGrowth) &&
+               validScore(data.desiredSpirituality) && validScore(data.desiredRecreation);
+      }
+
+      match /wheel/{monthKey} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(monthKey);
+        allow create: if isOwner(userId) && isValidId(monthKey) &&
+                         incoming().keys().hasAll(['userId', 'monthKey', 'health', 'family', 'relationships', 'career', 'finance', 'personalGrowth', 'spirituality', 'recreation', 'desiredHealth', 'desiredFamily', 'desiredRelationships', 'desiredCareer', 'desiredFinance', 'desiredPersonalGrowth', 'desiredSpirituality', 'desiredRecreation', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'monthKey', 'health', 'family', 'relationships', 'career', 'finance', 'personalGrowth', 'spirituality', 'recreation', 'desiredHealth', 'desiredFamily', 'desiredRelationships', 'desiredCareer', 'desiredFinance', 'desiredPersonalGrowth', 'desiredSpirituality', 'desiredRecreation', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidWheel(incoming());
+        allow update: if isOwner(userId) && isValidId(monthKey) &&
+                         isValidWheel(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['health', 'family', 'relationships', 'career', 'finance', 'personalGrowth', 'spirituality', 'recreation', 'desiredHealth', 'desiredFamily', 'desiredRelationships', 'desiredCareer', 'desiredFinance', 'desiredPersonalGrowth', 'desiredSpirituality', 'desiredRecreation', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(monthKey);
+      }
+
+      // 13. Monthly Self Review
+      function isValidReview(data) {
+        return data.userId == userId &&
+               validStr(data.monthKey, 4, 20) &&
+               validStr(data.achievements, 0, 1000) &&
+               validStr(data.goalsCompleted, 0, 1000) &&
+               validStr(data.goalsMissed, 0, 1000) &&
+               validStr(data.newSkillLearned, 0, 1000) &&
+               validStr(data.biggestChallenge, 0, 1000) &&
+               validStr(data.keyLearning, 0, 1000) &&
+               validStr(data.nextMonthPriorities, 0, 1000) &&
+               data.savingsAmountInr is int && data.savingsAmountInr >= 0 && data.savingsAmountInr <= 10000000000 &&
+               data.performanceScore is int && data.performanceScore >= 0 && data.performanceScore <= 100;
+      }
+
+      match /reviews/{monthKey} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(monthKey);
+        allow create: if isOwner(userId) && isValidId(monthKey) &&
+                         incoming().keys().hasAll(['userId', 'monthKey', 'achievements', 'goalsCompleted', 'goalsMissed', 'newSkillLearned', 'biggestChallenge', 'keyLearning', 'nextMonthPriorities', 'savingsAmountInr', 'performanceScore', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'monthKey', 'achievements', 'goalsCompleted', 'goalsMissed', 'newSkillLearned', 'biggestChallenge', 'keyLearning', 'nextMonthPriorities', 'savingsAmountInr', 'performanceScore', 'createdAt', 'updatedAt']) &&
+                         validTimestampsOnCreate(incoming()) &&
+                         isValidReview(incoming());
+        allow update: if isOwner(userId) && isValidId(monthKey) &&
+                         isValidReview(incoming()) &&
+                         validTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['achievements', 'goalsCompleted', 'goalsMissed', 'newSkillLearned', 'biggestChallenge', 'keyLearning', 'nextMonthPriorities', 'savingsAmountInr', 'performanceScore', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(monthKey);
+      }
+    }
+  }
+}

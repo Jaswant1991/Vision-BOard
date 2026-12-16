@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user settings and onboarding profile for Vision Board 2027.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi"] },
+        "darkTheme": { "type": "boolean" },
+        "remindersEnabled": { "type": "boolean" },
+        "seededStarterData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "preferredLanguage", "darkTheme", "remindersEnabled", "seededStarterData", "createdAt", "updatedAt"]
+    },
+    "VisionDream": {
+      "title": "VisionDream",
+      "description": "A dream card on the user's 2027 Vision Board.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "imageUri": { "type": "string" },
+        "whyImportant": { "type": "string" },
+        "affirmation": { "type": "string" },
+        "targetDate": { "type": "string" },
+        "estimatedAmountInr": { "type": "integer" },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "status": { "type": "string", "enum": ["Visualizing", "In Progress", "Achieved"] },
+        "progressPercent": { "type": "integer" },
+        "centerFocus": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "cardTintHex": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "imageUri", "whyImportant", "affirmation", "targetDate", "estimatedAmountInr", "priority", "status", "progressPercent", "centerFocus", "sortOrder", "cardTintHex", "createdAt", "updatedAt"]
+    },
+    "PersonalManifesto": {
+      "title": "PersonalManifesto",
+      "description": "User's guided 2027 Personal Manifesto.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "year": { "type": "integer" },
+        "whoAmI": { "type": "string" },
+        "personToBecome": { "type": "string" },
+        "lifePurpose": { "type": "string" },
+        "coreValues": { "type": "string" },
+        "familyVision": { "type": "string" },
+        "careerVision": { "type": "string" },
+        "financialDefinition": { "type": "string" },
+        "habitsToQuit": { "type": "string" },
+        "habitsToBuild": { "type": "string" },
+        "yearEndVision": { "type": "string" },
+        "manifestoText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "year", "whoAmI", "personToBecome", "lifePurpose", "coreValues", "familyVision", "careerVision", "financialDefinition", "habitsToQuit", "habitsToBuild", "yearEndVision", "manifestoText", "createdAt", "updatedAt"]
+    },
+    "SmartGoal": {
+      "title": "SmartGoal",
+      "description": "SMART Goal linked to a Vision Board dream.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dreamId": { "type": "string" },
+        "goalName": { "type": "string" },
+        "category": { "type": "string" },
+        "startValue": { "type": "number" },
+        "targetValue": { "type": "number" },
+        "currentValue": { "type": "number" },
+        "unit": { "type": "string" },
+        "startDate": { "type": "string" },
+        "targetDate": { "type": "string" },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "whyMatters": { "type": "string" },
+        "challenges": { "type": "string" },
+        "resources": { "type": "string" },
+        "actionPlan": { "type": "string" },
+        "remarks": { "type": "string" },
+        "status": { "type": "string", "enum": ["Not Started", "In Progress", "On Hold", "Completed", "Overdue"] },
+        "progressPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dreamId", "goalName", "category", "startValue", "targetValue", "currentValue", "unit", "startDate", "targetDate", "priority", "whyMatters", "challenges", "resources", "actionPlan", "remarks", "status", "progressPercent", "createdAt", "updatedAt"]
+    },
+    "ActionStep": {
+      "title": "ActionStep",
+      "description": "Dream-to-Action step (Annual, Quarterly, Monthly, Weekly, Daily).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "goalId": { "type": "string" },
+        "title": { "type": "string" },
+        "frequency": { "type": "string", "enum": ["Daily", "Weekly", "Monthly", "Quarterly", "Annual"] },
+        "dueDate": { "type": "string" },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "goalId", "title", "frequency", "dueDate", "priority", "completed", "notes", "createdAt", "updatedAt"]
+    },
+    "HabitItem": {
+      "title": "HabitItem",
+      "description": "Tracked daily habit with completed date history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "targetDaysPerWeek": { "type": "integer" },
+        "completedDates": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "targetDaysPerWeek", "completedDates", "active", "createdAt", "updatedAt"]
+    },
+    "DailyRoutine": {
+      "title": "DailyRoutine",
+      "description": "Morning & Evening visualization checklist for a specific day.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "morningVisionViewed": { "type": "boolean" },
+        "manifestoRead": { "type": "boolean" },
+        "affirmationsRead": { "type": "boolean" },
+        "gratitudePracticed": { "type": "boolean" },
+        "actionCommitted": { "type": "boolean" },
+        "topPriorities": { "type": "string" },
+        "eveningReviewed": { "type": "boolean" },
+        "lessonsLearned": { "type": "string" },
+        "tomorrowPlan": { "type": "string" },
+        "completionPercent": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "morningVisionViewed", "manifestoRead", "affirmationsRead", "gratitudePracticed", "actionCommitted", "topPriorities", "eveningReviewed", "lessonsLearned", "tomorrowPlan", "completionPercent", "createdAt", "updatedAt"]
+    },
+    "FinanceProfile": {
+      "title": "FinanceProfile",
+      "description": "Financial Freedom Planner annual budgets and cashflow parameters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "monthlyIncomeInr": { "type": "integer" },
+        "additionalIncomeInr": { "type": "integer" },
+        "monthlyExpensesInr": { "type": "integer" },
+        "emiInr": { "type": "integer" },
+        "totalDebtInr": { "type": "integer" },
+        "debtPaidInr": { "type": "integer" },
+        "monthlySavingsInr": { "type": "integer" },
+        "emergencyFundInr": { "type": "integer" },
+        "investmentContribInr": { "type": "integer" },
+        "annualSavingsTargetInr": { "type": "integer" },
+        "dreamHouseBudgetInr": { "type": "integer" },
+        "dreamCarBudgetInr": { "type": "integer" },
+        "travelBudgetInr": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthlyIncomeInr", "additionalIncomeInr", "monthlyExpensesInr", "emiInr", "totalDebtInr", "debtPaidInr", "monthlySavingsInr", "emergencyFundInr", "investmentContribInr", "annualSavingsTargetInr", "dreamHouseBudgetInr", "dreamCarBudgetInr", "travelBudgetInr", "createdAt", "updatedAt"]
+    },
+    "FinanceTransaction": {
+      "title": "FinanceTransaction",
+      "description": "Logged income, expense, saving, or investment transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateStr": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "txType": { "type": "string", "enum": ["Income", "Expense", "Saving", "Investment", "Debt Payment"] },
+        "category": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "remarks": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateStr", "monthKey", "txType", "category", "amountInr", "remarks", "createdAt", "updatedAt"]
+    },
+    "AffirmationItem": {
+      "title": "AffirmationItem",
+      "description": "Personal positive affirmation in Hindi or English.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "text": { "type": "string" },
+        "category": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "favorite": { "type": "boolean" },
+        "selectedToday": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "text", "category", "language", "favorite", "selectedToday", "createdAt", "updatedAt"]
+    },
+    "GratitudeEntry": {
+      "title": "GratitudeEntry",
+      "description": "Private daily Gratitude Journal entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "gratitude1": { "type": "string" },
+        "gratitude2": { "type": "string" },
+        "gratitude3": { "type": "string" },
+        "goodDoneToday": { "type": "string" },
+        "learnedToday": { "type": "string" },
+        "biggestWin": { "type": "string" },
+        "betterTomorrow": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "gratitude1", "gratitude2", "gratitude3", "goodDoneToday", "learnedToday", "biggestWin", "betterTomorrow", "createdAt", "updatedAt"]
+    },
+    "WheelSnapshot": {
+      "title": "WheelSnapshot",
+      "description": "Monthly Wheel of Life self-assessment scores.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "health": { "type": "integer" },
+        "family": { "type": "integer" },
+        "relationships": { "type": "integer" },
+        "career": { "type": "integer" },
+        "finance": { "type": "integer" },
+        "personalGrowth": { "type": "integer" },
+        "spirituality": { "type": "integer" },
+        "recreation": { "type": "integer" },
+        "desiredHealth": { "type": "integer" },
+        "desiredFamily": { "type": "integer" },
+        "desiredRelationships": { "type": "integer" },
+        "desiredCareer": { "type": "integer" },
+        "desiredFinance": { "type": "integer" },
+        "desiredPersonalGrowth": { "type": "integer" },
+        "desiredSpirituality": { "type": "integer" },
+        "desiredRecreation": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthKey", "health", "family", "relationships", "career", "finance", "personalGrowth", "spirituality", "recreation", "desiredHealth", "desiredFamily", "desiredRelationships", "desiredCareer", "desiredFinance", "desiredPersonalGrowth", "desiredSpirituality", "desiredRecreation", "createdAt", "updatedAt"]
+    },
+    "MonthlyReview": {
+      "title": "MonthlyReview",
+      "description": "Monthly self review for 2027.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "achievements": { "type": "string" },
+        "goalsCompleted": { "type": "string" },
+        "goalsMissed": { "type": "string" },
+        "newSkillLearned": { "type": "string" },
+        "biggestChallenge": { "type": "string" },
+        "keyLearning": { "type": "string" },
+        "nextMonthPriorities": { "type": "string" },
+        "savingsAmountInr": { "type": "integer" },
+        "performanceScore": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthKey", "achievements", "goalsCompleted", "goalsMissed", "newSkillLearned", "biggestChallenge", "keyLearning", "nextMonthPriorities", "savingsAmountInr", "performanceScore", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user's private profile and preferences"
+    },
+    "/users/{userId}/dreams/{dreamId}": {
+      "schema": { "$ref": "#/entities/VisionDream" },
+      "description": "User's Vision Board 2027 dreams"
+    },
+    "/users/{userId}/manifestos/{manifestoId}": {
+      "schema": { "$ref": "#/entities/PersonalManifesto" },
+      "description": "User's Personal Manifesto 2027"
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SmartGoal" },
+      "description": "User's SMART goals"
+    },
+    "/users/{userId}/actions/{actionId}": {
+      "schema": { "$ref": "#/entities/ActionStep" },
+      "description": "User's Dream-to-Action steps"
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/HabitItem" },
+      "description": "User's daily habits and completion dates"
+    },
+    "/users/{userId}/routines/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyRoutine" },
+      "description": "User's morning/evening visualization routine logs"
+    },
+    "/users/{userId}/finance_profile/{docId}": {
+      "schema": { "$ref": "#/entities/FinanceProfile" },
+      "description": "User's financial freedom budget profile"
+    },
+    "/users/{userId}/finance_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/FinanceTransaction" },
+      "description": "User's finance tracker transactions"
+    },
+    "/users/{userId}/affirmations/{affId}": {
+      "schema": { "$ref": "#/entities/AffirmationItem" },
+      "description": "User's bilingual affirmations"
+    },
+    "/users/{userId}/journals/{dateKey}": {
+      "schema": { "$ref": "#/entities/GratitudeEntry" },
+      "description": "User's private gratitude journal entries"
+    },
+    "/users/{userId}/wheel/{monthKey}": {
+      "schema": { "$ref": "#/entities/WheelSnapshot" },
+      "description": "User's monthly Wheel of Life scores"
+    },
+    "/users/{userId}/reviews/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthlyReview" },
+      "description": "User's monthly self reviews"
+    }
+  }
+}
