@@ -24,13 +24,15 @@ import com.example.ui.theme.*
 fun DashboardScreen(
     userName: String,
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     kpis: DashboardKpis,
     dreams: List<VisionDream>,
     goals: List<SmartGoal>,
     habits: List<HabitItem>,
     reviews: List<MonthlyReview>,
     onNavigateRoute: (String) -> Unit,
-    onOpenAiCoach: () -> Unit
+    onOpenAiCoach: () -> Unit,
+    onEditYear: () -> Unit = {}
 ) {
     val greeting = FormatUtils.greetingForCurrentHour(isHindi)
 
@@ -64,11 +66,13 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Surface(
+                                onClick = onEditYear,
                                 color = LuxuryGold.copy(alpha = 0.22f),
-                                shape = RoundedCornerShape(50)
+                                shape = RoundedCornerShape(50),
+                                modifier = Modifier.testTag("dash_edit_year_chip")
                             ) {
                                 Text(
-                                    text = "MY DREAM LIFE 2027",
+                                    text = "MY DREAM LIFE $activeYear ✎",
                                     color = LuxuryGoldBright,
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -96,7 +100,7 @@ fun DashboardScreen(
                             text = if (isHindi) {
                                 "आज का एक छोटा कदम आपके बड़े सपने को पूरा करने की दिशा में महत्वपूर्ण हो सकता है।"
                             } else {
-                                "One honest step today can bring your biggest 2027 dream closer to reality."
+                                "One honest step today can bring your biggest $activeYear dream closer to reality."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFFE2E8F0)
@@ -164,8 +168,8 @@ fun DashboardScreen(
         item {
             // Dynamic KPI Grid (All 11 requested KPIs covered cleanly)
             SectionHeader(
-                title = if (isHindi) "2027 प्रगति डैशबोर्ड" else "2027 Growth KPIs",
-                subtitle = if (isHindi) "लाइव क्लाउड डेटा से अपडेटेड" else "Live synced from your Vision 2027 workspace"
+                title = if (isHindi) "$activeYear प्रगति डैशबोर्ड" else "$activeYear Growth KPIs",
+                subtitle = if (isHindi) "लाइव क्लाउड डेटा से अपडेटेड" else "Live synced from your Vision $activeYear workspace"
             )
         }
 
@@ -226,7 +230,7 @@ fun DashboardScreen(
                         modifier = Modifier.weight(1f)
                     )
                     KpiMetricCard(
-                        title = if (isHindi) "2027 में शेष दिन" else "Days Left in 2027",
+                        title = if (isHindi) "$activeYear में शेष दिन" else "Days Left in $activeYear",
                         value = "${kpis.daysRemaining2027}",
                         subtitle = "Overall Progress ${kpis.annualProgressPercent}%",
                         icon = Icons.Default.CalendarMonth,
@@ -368,7 +372,7 @@ fun DashboardScreen(
                         color = LuxuryGoldBright
                     )
                     Text(
-                        text = "2027 को सिर्फ सपने देखने का साल नहीं, बल्कि अपने लक्ष्यों पर काम करने का साल बनाइए।",
+                        text = "$activeYear को सिर्फ सपने देखने का साल नहीं, बल्कि अपने लक्ष्यों पर काम करने का साल बनाइए।",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFE2E8F0)
                     )

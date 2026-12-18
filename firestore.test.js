@@ -66,16 +66,26 @@ test("User profile create, partial update, cross-user denial, and immutable crea
       darkTheme: false,
       remindersEnabled: true,
       seededStarterData: false,
+      activeYear: 2026,
       createdAt: t0,
       updatedAt: t0,
     })
   );
 
-  // Partial update allowed fields
+  // Partial update allowed fields including activeYear
   await assertSucceeds(
     aliceDb.collection("users").doc(ALICE_UID).update({
       preferredLanguage: "hi",
       seededStarterData: true,
+      activeYear: 2027,
+      updatedAt: pastTime(),
+    })
+  );
+
+  // Reject out-of-range activeYear
+  await assertFails(
+    aliceDb.collection("users").doc(ALICE_UID).update({
+      activeYear: 1999,
       updatedAt: pastTime(),
     })
   );

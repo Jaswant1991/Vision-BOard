@@ -94,6 +94,7 @@ fun LearningCenterScreen(isHindi: Boolean) {
 fun PrintableTemplatesScreen(
     userName: String,
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     dreams: List<VisionDream>,
     manifesto: PersonalManifesto?,
     goals: List<SmartGoal>,
@@ -108,10 +109,10 @@ fun PrintableTemplatesScreen(
 ) {
     val context = LocalContext.current
     val templates = listOf(
-        "Vision Board 2027" to (dreams.map { it.title to listOf("${it.category} | Target: ${it.targetDate} | ${it.progressPercent}%", it.affirmation) }.ifEmpty { listOf("Dream" to listOf("Title / Category / Target Date / Affirmation")) }),
-        "Personal Manifesto 2027" to listOf(
+        "Vision Board $activeYear" to (dreams.map { it.title to listOf("${it.category} | Target: ${it.targetDate} | ${it.progressPercent}%", it.affirmation) }.ifEmpty { listOf("Dream" to listOf("Title / Category / Target Date / Affirmation")) }),
+        "Personal Manifesto $activeYear" to listOf(
             "Core Identity & Purpose" to listOf(manifesto?.whoAmI ?: "Who am I?", manifesto?.lifePurpose ?: "Life purpose"),
-            "Manifesto Declaration" to (manifesto?.manifestoText?.split("\n")?.filter { it.isNotBlank() }?.take(8) ?: listOf("Write your 2027 declaration"))
+            "Manifesto Declaration" to (manifesto?.manifestoText?.split("\n")?.filter { it.isNotBlank() }?.take(8) ?: listOf("Write your $activeYear declaration"))
         ),
         "Annual Goal Planner" to (goals.map { it.goalName to listOf("${it.currentValue}/${it.targetValue} ${it.unit} (${it.progressPercent}%)", it.actionPlan) }.ifEmpty { listOf("Annual Goals" to listOf("Goal / Metric / Deadline / Action")) }),
         "Monthly Goal Planner" to listOf("Monthly Focus" to goals.take(5).map { "${it.goalName} — ${it.progressPercent}%" }.ifEmpty { listOf("Top Monthly Milestones") }),
@@ -119,7 +120,7 @@ fun PrintableTemplatesScreen(
         "Daily Routine Planner" to listOf("Morning & Evening Routine" to listOf("[ ] View Vision Board", "[ ] Read Manifesto & Affirmations", "[ ] Top 3 Priorities", "[ ] Evening Reflection & Gratitude")),
         "Habit Tracker" to listOf("Daily Habits (${habits.size})" to habits.take(12).map { "${it.name} — Total: ${it.completedDates.size} days" }.ifEmpty { listOf("Wake Up on Time", "Exercise", "Meditation") }),
         "Financial Freedom Planner" to listOf(
-            "2027 Cashflow & Targets" to listOf(
+            "$activeYear Cashflow & Targets" to listOf(
                 "Monthly Income: ${FormatUtils.formatInr((finance?.monthlyIncomeInr ?: 0L) + (finance?.additionalIncomeInr ?: 0L))}",
                 "Monthly Expenses + EMI: ${FormatUtils.formatInr((finance?.monthlyExpensesInr ?: 0L) + (finance?.emiInr ?: 0L))}",
                 "Emergency Fund: ${FormatUtils.formatInr(finance?.emergencyFundInr ?: 0L)}",
@@ -128,9 +129,9 @@ fun PrintableTemplatesScreen(
         ),
         "Gratitude Journal" to listOf("Daily Reflections" to (journals.take(4).map { "${it.dateKey}: ${it.gratitude1} | Win: ${it.biggestWin}" }.ifEmpty { listOf("1. Grateful for...", "2. Today's Win...", "3. Lesson Learned...") })),
         "Wheel of Life" to listOf("Current Scores (1-10)" to listOf(wheelSnapshots.lastOrNull()?.let { "Health ${it.health}, Family ${it.family}, Career ${it.career}, Finance ${it.finance}, Growth ${it.personalGrowth}" } ?: "Rate Health, Family, Career, Finance, Growth (1-10)")),
-        "Monthly Review" to listOf("2027 Reviews (${reviews.size}/12)" to (reviews.take(4).map { "${it.monthKey} (${it.performanceScore}%): ${it.achievements}" }.ifEmpty { listOf("Achievements", "Goals Completed", "Savings", "Next Month Top 5") })),
+        "Monthly Review" to listOf("$activeYear Reviews (${reviews.size}/12)" to (reviews.take(4).map { "${it.monthKey} (${it.performanceScore}%): ${it.achievements}" }.ifEmpty { listOf("Achievements", "Goals Completed", "Savings", "Next Month Top 5") })),
         "Annual Achievement Report" to listOf(
-            "2027 Summary for $userName" to listOf(
+            "$activeYear Summary for $userName" to listOf(
                 "Total Dreams: ${kpis.totalDreams} | Total Goals: ${kpis.totalGoals} (${kpis.completedGoals} completed)",
                 "Annual Goal Progress: ${kpis.annualProgressPercent}% | Habit Streak: ${kpis.currentConsistencyStreak} days",
                 "Total Savings: ${FormatUtils.formatInr(kpis.totalSavingsInr)} (${kpis.financialGoalProgressPercent}% of target)"
@@ -151,7 +152,7 @@ fun PrintableTemplatesScreen(
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
-                if (isHindi) "अपने डेटा के साथ तुरंत A4 PDF प्रिंट या शेयर करें" else "Download or print clean A4 worksheets pre-filled with your 2027 data",
+                if (isHindi) "अपने डेटा के साथ तुरंत A4 PDF प्रिंट या शेयर करें" else "Download or print clean A4 worksheets pre-filled with your $activeYear data",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -174,7 +175,7 @@ fun PrintableTemplatesScreen(
                     }
                     Button(
                         onClick = {
-                            ExportUtils.exportPrintableA4Template(context, title, sections)
+                            ExportUtils.exportPrintableA4Template(context, title, sections, year = activeYear)
                                 .onFailure { onShowMessage(it.localizedMessage ?: "PDF failed") }
                         }
                     ) {
@@ -190,14 +191,21 @@ fun PrintableTemplatesScreen(
 fun SettingsScreen(
     userEmail: String,
     profile: UserProfile?,
+    activeYear: Int = FormatUtils.currentYear(),
     effectiveDarkTheme: Boolean,
-    onSavePreferences: (String, String, Boolean, Boolean) -> Unit,
+    onSavePreferences: (String, String, Boolean, Boolean, Int) -> Unit,
     onSignOut: () -> Unit
 ) {
     var fullName by remember(profile) { mutableStateOf(profile?.fullName ?: "Dreamer") }
     var lang by remember(profile) { mutableStateOf(profile?.preferredLanguage ?: "en") }
     var dark by remember(profile, effectiveDarkTheme) { mutableStateOf(profile?.darkTheme ?: effectiveDarkTheme) }
     var reminders by remember(profile) { mutableStateOf(profile?.remindersEnabled ?: true) }
+    var yearText by remember(profile, activeYear) {
+        mutableStateOf((profile?.activeYear?.toInt()?.coerceIn(2020, 2050) ?: activeYear).toString())
+    }
+    val parsedYear = yearText.toIntOrNull()
+    val validYear = parsedYear != null && parsedYear in 2020..2050
+    val currentSysYear = FormatUtils.currentYear()
 
     LazyColumn(
         modifier = Modifier
@@ -221,6 +229,55 @@ fun SettingsScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+
+                    Text(if (lang == "hi") "सक्रिय विज़न बोर्ड वर्ष" else "Vision Board Year", style = MaterialTheme.typography.labelLarge)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilledTonalIconButton(
+                            onClick = {
+                                val next = ((parsedYear ?: activeYear) - 1).coerceIn(2020, 2050)
+                                yearText = next.toString()
+                            },
+                            enabled = (parsedYear ?: activeYear) > 2020,
+                            modifier = Modifier.size(48.dp).testTag("settings_year_dec")
+                        ) {
+                            Icon(Icons.Default.Remove, contentDescription = "Previous year")
+                        }
+                        OutlinedTextField(
+                            value = yearText,
+                            onValueChange = { yearText = it.filter(Char::isDigit).take(4) },
+                            label = { Text(if (lang == "hi") "वर्ष (2020–2050)" else "Year (2020–2050)") },
+                            singleLine = true,
+                            isError = yearText.isNotEmpty() && !validYear,
+                            modifier = Modifier.weight(1f).testTag("settings_year_input")
+                        )
+                        FilledTonalIconButton(
+                            onClick = {
+                                val next = ((parsedYear ?: activeYear) + 1).coerceIn(2020, 2050)
+                                yearText = next.toString()
+                            },
+                            enabled = (parsedYear ?: activeYear) < 2050,
+                            modifier = Modifier.size(48.dp).testTag("settings_year_inc")
+                        ) {
+                            Icon(Icons.Default.Add, contentDescription = "Next year")
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        listOf(currentSysYear - 1, currentSysYear, currentSysYear + 1, currentSysYear + 2).forEach { yr ->
+                            FilterChip(
+                                selected = parsedYear == yr,
+                                onClick = { yearText = yr.toString() },
+                                label = { Text("$yr") }
+                            )
+                        }
+                    }
+
                     Text(if (lang == "hi") "भाषा (Language)" else "Language", style = MaterialTheme.typography.labelLarge)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = lang == "en", onClick = { lang = "en" }, label = { Text("English") })
@@ -246,8 +303,12 @@ fun SettingsScreen(
                         Switch(checked = reminders, onCheckedChange = { reminders = it })
                     }
                     Button(
-                        onClick = { onSavePreferences(fullName, lang, dark, reminders) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        onClick = {
+                            val yr = (parsedYear ?: activeYear).coerceIn(2020, 2050)
+                            onSavePreferences(fullName, lang, dark, reminders, yr)
+                        },
+                        enabled = validYear,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("settings_save_btn")
                     ) {
                         Icon(Icons.Default.Save, contentDescription = null)
                         Spacer(Modifier.width(8.dp))

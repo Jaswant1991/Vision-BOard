@@ -44,7 +44,12 @@ object ExportUtils {
         context.startActivity(chooser)
     }
 
-    fun exportVisionBoardPng(context: Context, dreams: List<VisionDream>, userName: String): Result<Unit> =
+    fun exportVisionBoardPng(
+        context: Context,
+        dreams: List<VisionDream>,
+        userName: String,
+        year: Int = FormatUtils.currentYear()
+    ): Result<Unit> =
         runCatching {
             val width = 1080
             val height = 1600
@@ -82,7 +87,7 @@ object ExportUtils {
                 textSize = 20f
             }
 
-            canvas.drawText("VISION BOARD 2027", 60f, 95f, goldPaint)
+            canvas.drawText("VISION BOARD $year", 60f, 95f, goldPaint)
             canvas.drawText("$userName  •  DREAM IT. VISUALIZE IT. PLAN IT. ACHIEVE IT.", 60f, 138f, subPaint)
 
             val displayList = dreams.sortedByDescending { it.centerFocus }.take(6)
@@ -96,7 +101,7 @@ object ExportUtils {
                 val prefix = if (dream.centerFocus) "★ CENTER DREAM: " else ""
                 canvas.drawText("$prefix${dream.title}", 88f, y + 54f, titlePaint)
                 canvas.drawText(
-                    "${dream.category}  |  Target: ${dream.targetDate.ifBlank { "31-12-2027" }}  |  ${dream.progressPercent}%",
+                    "${dream.category}  |  Target: ${dream.targetDate.ifBlank { "31-12-$year" }}  |  ${dream.progressPercent}%",
                     88f, y + 96f, subPaint
                 )
                 val aff = dream.affirmation.ifBlank { dream.whyImportant }.take(72)
@@ -109,12 +114,12 @@ object ExportUtils {
                 y += 225f
             }
 
-            val file = File(exportDir(context), "VisionBoard2027.png")
+            val file = File(exportDir(context), "VisionBoard$year.png")
             FileOutputStream(file).use { out ->
                 bitmap.compress(Bitmap.CompressFormat.PNG, 95, out)
             }
             bitmap.recycle()
-            shareFile(context, file, "image/png", "Share Vision Board 2027 PNG")
+            shareFile(context, file, "image/png", "Share Vision Board $year PNG")
         }
 
     fun exportManifestoPdf(context: Context, manifesto: PersonalManifesto, userName: String): Result<Unit> =
@@ -141,23 +146,28 @@ object ExportUtils {
             }
 
             canvas.drawText("PERSONAL MANIFESTO ${manifesto.year}", 42f, 58f, headerPaint)
-            canvas.drawText("$userName  |  VISION BOARD 2027", 42f, 78f, accentPaint)
+            canvas.drawText("$userName  |  VISION BOARD ${manifesto.year}", 42f, 78f, accentPaint)
 
             var y = 115f
-            val lines = wrapText(manifesto.manifestoText.ifBlank { "2027 is my year of disciplined action." }, 72)
+            val lines = wrapText(manifesto.manifestoText.ifBlank { "${manifesto.year} is my year of disciplined action." }, 72)
             lines.take(42).forEach { line ->
                 canvas.drawText(line, 42f, y, bodyPaint)
                 y += 16f
             }
 
             doc.finishPage(page)
-            val file = File(exportDir(context), "Personal_Manifesto_2027.pdf")
+            val file = File(exportDir(context), "Personal_Manifesto_${manifesto.year}.pdf")
             FileOutputStream(file).use { doc.writeTo(it) }
             doc.close()
-            shareFile(context, file, "application/pdf", "Share Personal Manifesto 2027 PDF")
+            shareFile(context, file, "application/pdf", "Share Personal Manifesto ${manifesto.year} PDF")
         }
 
-    fun exportAffirmationWallpaperPng(context: Context, text: String, category: String): Result<Unit> =
+    fun exportAffirmationWallpaperPng(
+        context: Context,
+        text: String,
+        category: String,
+        year: Int = FormatUtils.currentYear()
+    ): Result<Unit> =
         runCatching {
             val width = 1080
             val height = 1920
@@ -196,9 +206,9 @@ object ExportUtils {
                 canvas.drawText(line, width / 2f, y, quotePaint)
                 y += 72f
             }
-            canvas.drawText("VISION BOARD 2027  •  DESIGN YOUR DREAM LIFE", width / 2f, 1680f, footerPaint)
+            canvas.drawText("VISION BOARD $year  •  DESIGN YOUR DREAM LIFE", width / 2f, 1680f, footerPaint)
 
-            val file = File(exportDir(context), "Affirmation_Wallpaper_2027.png")
+            val file = File(exportDir(context), "Affirmation_Wallpaper_$year.png")
             FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 95, it) }
             bitmap.recycle()
             shareFile(context, file, "image/png", "Share Affirmation Wallpaper")
@@ -207,7 +217,8 @@ object ExportUtils {
     fun exportPrintableA4Template(
         context: Context,
         templateTitle: String,
-        sections: List<Pair<String, List<String>>>
+        sections: List<Pair<String, List<String>>>,
+        year: Int = FormatUtils.currentYear()
     ): Result<Unit> = runCatching {
         val doc = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(A4_WIDTH, A4_HEIGHT, 1).create()
@@ -230,7 +241,7 @@ object ExportUtils {
             textSize = 11f
         }
         canvas.drawText(templateTitle, 36f, 40f, titlePaint)
-        canvas.drawText("VISION BOARD 2027  •  A4 PRINTABLE WORKSHEET  •  DREAM IT. PLAN IT. ACHIEVE IT.", 36f, 62f, subPaint)
+        canvas.drawText("VISION BOARD $year  •  A4 PRINTABLE WORKSHEET  •  DREAM IT. PLAN IT. ACHIEVE IT.", 36f, 62f, subPaint)
 
         val secPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#6D28D9")

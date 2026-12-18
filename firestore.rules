@@ -49,20 +49,21 @@ service cloud.firestore {
              data.preferredLanguage in ['en', 'hi'] &&
              data.darkTheme is bool &&
              data.remindersEnabled is bool &&
-             data.seededStarterData is bool;
+             data.seededStarterData is bool &&
+             data.activeYear is int && data.activeYear >= 2020 && data.activeYear <= 2050;
     }
 
     match /users/{userId} {
       allow get, list: if isOwner(userId);
       allow create: if isOwner(userId) && isValidId(userId) &&
-                       incoming().keys().hasAll(['userId', 'fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'createdAt', 'updatedAt']) &&
-                       incoming().keys().hasOnly(['userId', 'fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'activeYear', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'activeYear', 'createdAt', 'updatedAt']) &&
                        validTimestampsOnCreate(incoming()) &&
                        isValidUserProfile(incoming(), userId);
       allow update: if isOwner(userId) && isValidId(userId) &&
                        isValidUserProfile(incoming(), userId) &&
                        validTimestampsOnUpdate(incoming()) &&
-                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'updatedAt']);
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'preferredLanguage', 'darkTheme', 'remindersEnabled', 'seededStarterData', 'activeYear', 'updatedAt']);
       allow delete: if isOwner(userId);
 
       // 2. Vision Board Dreams
@@ -101,7 +102,7 @@ service cloud.firestore {
       // 3. Personal Manifesto
       function isValidManifesto(data) {
         return data.userId == userId &&
-               data.year is int && data.year >= 2025 && data.year <= 2035 &&
+               data.year is int && data.year >= 2020 && data.year <= 2050 &&
                validStr(data.whoAmI, 0, 1000) &&
                validStr(data.personToBecome, 0, 1000) &&
                validStr(data.lifePurpose, 0, 1000) &&

@@ -24,6 +24,7 @@ import com.example.ui.theme.*
 @Composable
 fun AffirmationsAndJournalScreen(
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     initialTab: Int = 0,
     affirmations: List<AffirmationItem>,
     journals: List<GratitudeEntry>,
@@ -55,6 +56,7 @@ fun AffirmationsAndJournalScreen(
         if (selectedTab == 0) {
             AffirmationsTab(
                 isHindi = isHindi,
+                activeYear = activeYear,
                 affirmations = affirmations,
                 onSaveAffirmation = onSaveAffirmation,
                 onDeleteAffirmation = onDeleteAffirmation,
@@ -63,6 +65,7 @@ fun AffirmationsAndJournalScreen(
         } else {
             GratitudeJournalTab(
                 isHindi = isHindi,
+                activeYear = activeYear,
                 journals = journals,
                 onSaveJournal = onSaveJournal
             )
@@ -73,6 +76,7 @@ fun AffirmationsAndJournalScreen(
 @Composable
 private fun AffirmationsTab(
     isHindi: Boolean,
+    activeYear: Int,
     affirmations: List<AffirmationItem>,
     onSaveAffirmation: (AffirmationItem) -> Unit,
     onDeleteAffirmation: (String) -> Unit,
@@ -113,7 +117,7 @@ private fun AffirmationsTab(
                             }
                             Button(
                                 onClick = {
-                                    ExportUtils.exportAffirmationWallpaperPng(context, spotlight.text, spotlight.category)
+                                    ExportUtils.exportAffirmationWallpaperPng(context, spotlight.text, spotlight.category, year = activeYear)
                                         .onFailure { onShowMessage(it.localizedMessage ?: "Wallpaper failed") }
                                 },
                                 colors = ButtonDefaults.buttonColors(containerColor = LuxuryGold, contentColor = DeepNavy)
@@ -211,6 +215,7 @@ private fun AffirmationsTab(
 @Composable
 private fun GratitudeJournalTab(
     isHindi: Boolean,
+    activeYear: Int,
     journals: List<GratitudeEntry>,
     onSaveJournal: (GratitudeEntry) -> Unit
 ) {
@@ -294,7 +299,7 @@ private fun GratitudeJournalTab(
                 EmptyStateBanner(
                     icon = Icons.Default.MenuBook,
                     title = "No Journal Entries Found",
-                    description = "Save today's gratitude reflection to start building your 2027 archive."
+                    description = "Save today's gratitude reflection to start building your $activeYear archive."
                 )
             }
         } else {

@@ -41,22 +41,26 @@ object FormatUtils {
         return sdf.format(Date())
     }
 
-    fun currentMonthKey(): String {
+    fun currentYear(): Int = Calendar.getInstance(istZone).get(Calendar.YEAR)
+
+    fun yearStartDisplayDate(year: Int = currentYear()): String = "01-01-$year"
+
+    fun yearEndDisplayDate(year: Int = currentYear()): String = "31-12-$year"
+
+    fun currentMonthKey(year: Int = currentYear()): String {
         val cal = Calendar.getInstance(istZone)
-        val year = cal.get(Calendar.YEAR)
         val month = cal.get(Calendar.MONTH) + 1
-        val targetYear = if (year < 2027) 2027 else year
-        return String.format(Locale.US, "%04d-%02d", targetYear, month)
+        return String.format(Locale.US, "%04d-%02d", year, month)
     }
 
-    fun daysRemainingIn2027(): Int {
+    fun daysRemainingInYear(year: Int = currentYear()): Int {
         val nowCal = Calendar.getInstance(istZone)
-        val end2027 = Calendar.getInstance(istZone).apply {
-            set(2027, Calendar.DECEMBER, 31, 23, 59, 59)
+        val endYear = Calendar.getInstance(istZone).apply {
+            set(year, Calendar.DECEMBER, 31, 23, 59, 59)
         }
-        val diffMillis = end2027.timeInMillis - nowCal.timeInMillis
+        val diffMillis = endYear.timeInMillis - nowCal.timeInMillis
         val days = (diffMillis / (1000L * 60L * 60L * 24L)).toInt()
-        return days.coerceIn(0, 730)
+        return days.coerceIn(0, 3660)
     }
 
     fun greetingForCurrentHour(isHindi: Boolean): String {
@@ -78,19 +82,19 @@ object FormatUtils {
         }
     }
 
-    fun monthsOf2027(): List<Pair<String, String>> = listOf(
-        "2027-01" to "Jan 2027",
-        "2027-02" to "Feb 2027",
-        "2027-03" to "Mar 2027",
-        "2027-04" to "Apr 2027",
-        "2027-05" to "May 2027",
-        "2027-06" to "Jun 2027",
-        "2027-07" to "Jul 2027",
-        "2027-08" to "Aug 2027",
-        "2027-09" to "Sep 2027",
-        "2027-10" to "Oct 2027",
-        "2027-11" to "Nov 2027",
-        "2027-12" to "Dec 2027"
+    fun monthsOfYear(year: Int = currentYear()): List<Pair<String, String>> = listOf(
+        "$year-01" to "Jan $year",
+        "$year-02" to "Feb $year",
+        "$year-03" to "Mar $year",
+        "$year-04" to "Apr $year",
+        "$year-05" to "May $year",
+        "$year-06" to "Jun $year",
+        "$year-07" to "Jul $year",
+        "$year-08" to "Aug $year",
+        "$year-09" to "Sep $year",
+        "$year-10" to "Oct $year",
+        "$year-11" to "Nov $year",
+        "$year-12" to "Dec $year"
     )
 
     fun calculateSmartProgress(start: Double, target: Double, current: Double): Int {

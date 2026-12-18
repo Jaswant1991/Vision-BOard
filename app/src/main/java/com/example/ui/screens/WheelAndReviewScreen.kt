@@ -21,6 +21,7 @@ import kotlin.math.roundToInt
 @Composable
 fun WheelAndReviewScreen(
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     initialTab: Int = 0,
     wheelSnapshots: List<WheelSnapshot>,
     reviews: List<MonthlyReview>,
@@ -50,12 +51,14 @@ fun WheelAndReviewScreen(
         if (selectedTab == 0) {
             WheelOfLifeTab(
                 isHindi = isHindi,
+                activeYear = activeYear,
                 wheelSnapshots = wheelSnapshots,
                 onSaveWheel = onSaveWheel
             )
         } else {
             MonthlyReviewTab(
                 isHindi = isHindi,
+                activeYear = activeYear,
                 reviews = reviews,
                 onSaveReview = onSaveReview
             )
@@ -66,11 +69,12 @@ fun WheelAndReviewScreen(
 @Composable
 private fun WheelOfLifeTab(
     isHindi: Boolean,
+    activeYear: Int,
     wheelSnapshots: List<WheelSnapshot>,
     onSaveWheel: (WheelSnapshot) -> Unit
 ) {
-    val months = FormatUtils.monthsOf2027()
-    var selectedMonth by remember { mutableStateOf(FormatUtils.currentMonthKey()) }
+    val months = remember(activeYear) { FormatUtils.monthsOfYear(activeYear) }
+    var selectedMonth by remember(activeYear) { mutableStateOf(FormatUtils.currentMonthKey(activeYear)) }
     val snap = wheelSnapshots.firstOrNull { it.monthKey == selectedMonth } ?: WheelSnapshot(monthKey = selectedMonth)
     val prevSnap = wheelSnapshots.lastOrNull { it.monthKey < selectedMonth }
 
@@ -213,11 +217,12 @@ private fun WheelOfLifeTab(
 @Composable
 private fun MonthlyReviewTab(
     isHindi: Boolean,
+    activeYear: Int,
     reviews: List<MonthlyReview>,
     onSaveReview: (MonthlyReview) -> Unit
 ) {
-    val months = FormatUtils.monthsOf2027()
-    var selectedMonth by remember { mutableStateOf(FormatUtils.currentMonthKey()) }
+    val months = remember(activeYear) { FormatUtils.monthsOfYear(activeYear) }
+    var selectedMonth by remember(activeYear) { mutableStateOf(FormatUtils.currentMonthKey(activeYear)) }
     val current = reviews.firstOrNull { it.monthKey == selectedMonth } ?: MonthlyReview(monthKey = selectedMonth)
 
     var achievements by remember(current) { mutableStateOf(current.achievements) }
@@ -251,8 +256,8 @@ private fun MonthlyReviewTab(
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text("Monthly Self Review • $selectedMonth", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        if (reviews.isEmpty()) "Complete your first monthly reflection to build your 2027 Quarterly & Annual Report."
-                        else "${reviews.size} / 12 months reviewed in 2027 • Avg Score: ${reviews.map { it.performanceScore }.average().toInt()}%",
+                        if (reviews.isEmpty()) "Complete your first monthly reflection to build your $activeYear Quarterly & Annual Report."
+                        else "${reviews.size} / 12 months reviewed in $activeYear • Avg Score: ${reviews.map { it.performanceScore }.average().toInt()}%",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }

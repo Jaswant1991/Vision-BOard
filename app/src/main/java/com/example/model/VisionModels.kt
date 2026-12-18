@@ -1,6 +1,7 @@
 package com.example.model
 
 import androidx.annotation.Keep
+import com.example.core.FormatUtils
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.IgnoreExtraProperties
@@ -65,6 +66,7 @@ data class UserProfile(
     val darkTheme: Boolean = false,
     val remindersEnabled: Boolean = true,
     val seededStarterData: Boolean = false,
+    val activeYear: Long = FormatUtils.currentYear().toLong(),
     val createdAt: Timestamp? = null,
     val updatedAt: Timestamp? = null
 )
@@ -79,7 +81,7 @@ data class VisionDream(
     val imageUri: String = "",
     val whyImportant: String = "",
     val affirmation: String = "",
-    val targetDate: String = "31-12-2027",
+    val targetDate: String = FormatUtils.yearEndDisplayDate(),
     val estimatedAmountInr: Long = 0L,
     val priority: String = "High",
     val status: String = "Visualizing",
@@ -96,7 +98,7 @@ data class VisionDream(
 data class PersonalManifesto(
     @DocumentId val id: String = "",
     val userId: String = "",
-    val year: Long = 2027L,
+    val year: Long = FormatUtils.currentYear().toLong(),
     val whoAmI: String = "",
     val personToBecome: String = "",
     val lifePurpose: String = "",
@@ -124,8 +126,8 @@ data class SmartGoal(
     val targetValue: Double = 100.0,
     val currentValue: Double = 0.0,
     val unit: String = "%",
-    val startDate: String = "01-01-2027",
-    val targetDate: String = "31-12-2027",
+    val startDate: String = FormatUtils.yearStartDisplayDate(),
+    val targetDate: String = FormatUtils.yearEndDisplayDate(),
     val priority: String = "High",
     val whyMatters: String = "",
     val challenges: String = "",
@@ -146,7 +148,7 @@ data class ActionStep(
     val goalId: String = "",
     val title: String = "",
     val frequency: String = "Daily",
-    val dueDate: String = "31-12-2027",
+    val dueDate: String = FormatUtils.yearEndDisplayDate(),
     val priority: String = "Medium",
     val completed: Boolean = false,
     val notes: String = "",
@@ -261,7 +263,7 @@ data class GratitudeEntry(
 data class WheelSnapshot(
     @DocumentId val id: String = "",
     val userId: String = "",
-    val monthKey: String = "2027-01",
+    val monthKey: String = "${FormatUtils.currentYear()}-01",
     val health: Long = 6L,
     val family: Long = 7L,
     val relationships: Long = 6L,
@@ -287,7 +289,7 @@ data class WheelSnapshot(
 data class MonthlyReview(
     @DocumentId val id: String = "",
     val userId: String = "",
-    val monthKey: String = "2027-01",
+    val monthKey: String = "${FormatUtils.currentYear()}-01",
     val achievements: String = "",
     val goalsCompleted: String = "",
     val goalsMissed: String = "",

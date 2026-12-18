@@ -38,11 +38,13 @@ import com.example.ui.theme.*
 fun VisionBoardScreen(
     userName: String,
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     dreams: List<VisionDream>,
     onSaveDream: (VisionDream) -> Unit,
     onSetCenterDream: (VisionDream) -> Unit,
     onMoveOrder: (VisionDream, Int) -> Unit,
     onDeleteDream: (String) -> Unit,
+    onEditYear: () -> Unit = {},
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
@@ -71,7 +73,7 @@ fun VisionBoardScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        if (isHindi) "माई विज़न बोर्ड 2027" else "My Vision Board 2027",
+                        if (isHindi) "माई विज़न बोर्ड $activeYear" else "My Vision Board $activeYear",
                         style = MaterialTheme.typography.headlineLarge
                     )
                     Text(
@@ -80,7 +82,12 @@ fun VisionBoardScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Row {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AssistChip(
+                        onClick = onEditYear,
+                        label = { Text("$activeYear ✎") },
+                        modifier = Modifier.testTag("vb_edit_year_chip")
+                    )
                     IconButton(
                         onClick = { fullScreenPreview = true },
                         modifier = Modifier.testTag("vb_fullscreen_button")
@@ -89,7 +96,7 @@ fun VisionBoardScreen(
                     }
                     IconButton(
                         onClick = {
-                            ExportUtils.exportVisionBoardPng(context, dreams, userName)
+                            ExportUtils.exportVisionBoardPng(context, dreams, userName, year = activeYear)
                                 .onFailure { onShowMessage(it.localizedMessage ?: "Export failed") }
                         },
                         modifier = Modifier.testTag("vb_export_png_button")
@@ -106,7 +113,7 @@ fun VisionBoardScreen(
                                     "Est: ${FormatUtils.formatInr(d.estimatedAmountInr)} | Progress: ${d.progressPercent}%"
                                 )
                             }
-                            ExportUtils.exportPrintableA4Template(context, "Vision Board 2027", sections)
+                            ExportUtils.exportPrintableA4Template(context, "Vision Board $activeYear", sections, year = activeYear)
                                 .onFailure { onShowMessage(it.localizedMessage ?: "PDF export failed") }
                         },
                         modifier = Modifier.testTag("vb_export_pdf_button")
@@ -163,6 +170,7 @@ fun VisionBoardScreen(
                 onClick = {
                     editingDream = VisionDream(
                         sortOrder = dreams.size.toLong(),
+                        targetDate = FormatUtils.yearEndDisplayDate(activeYear),
                         imageUri = "preset:hero"
                     )
                 },
@@ -182,7 +190,7 @@ fun VisionBoardScreen(
                 EmptyStateBanner(
                     icon = Icons.Default.AutoAwesome,
                     title = if (isHindi) "कोई सपना नहीं मिला" else "No Dreams in This Category Yet",
-                    description = if (isHindi) "अपना पहला 2027 सपना जोड़ें और उसे SMART Goal से जोड़ें।" else "Add your first 2027 dream image, target date, and affirmation."
+                    description = if (isHindi) "अपना पहला $activeYear सपना जोड़ें और उसे SMART Goal से जोड़ें।" else "Add your first $activeYear dream image, target date, and affirmation."
                 )
             }
         } else {
@@ -246,6 +254,7 @@ fun VisionBoardScreen(
         FullScreenVisionDialog(
             dreams = dreams,
             userName = userName,
+            activeYear = activeYear,
             onClose = { fullScreenPreview = false }
         )
     }
@@ -609,6 +618,7 @@ private fun DreamEditorDialog(
 private fun FullScreenVisionDialog(
     dreams: List<VisionDream>,
     userName: String,
+    activeYear: Int,
     onClose: () -> Unit
 ) {
     Dialog(
@@ -633,7 +643,7 @@ private fun FullScreenVisionDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column {
-                            Text("VISION BOARD 2027", style = MaterialTheme.typography.headlineLarge, color = LuxuryGoldBright)
+                            Text("VISION BOARD $activeYear", style = MaterialTheme.typography.headlineLarge, color = LuxuryGoldBright)
                             Text("$userName • DREAM IT. VISUALIZE IT. PLAN IT. ACHIEVE IT.", style = MaterialTheme.typography.labelSmall, color = SoftWhite)
                         }
                         IconButton(onClick = onClose) {

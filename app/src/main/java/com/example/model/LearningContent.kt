@@ -118,15 +118,15 @@ object LearningContent {
             number = 7,
             titleEn = "Chapter 7 – Placing Your Biggest Dream in the Center",
             titleHi = "अध्याय 7 – Biggest Dream को Center में कैसे रखें?",
-            summaryEn = "Your Center Focus dream represents your #1 2027 breakthrough. Placing it visually at the center reinforces priority alignment when competing tasks ask for your time.",
-            summaryHi = "आपका सबसे बड़ा सपना 2027 की मुख्य प्राथमिकता है। इसे Vision Board के केंद्र (Center Focus) में रखने से हर दिन आपको अपनी मुख्य दिशा याद रहती है।",
+            summaryEn = "Your Center Focus dream represents your #1 breakthrough for the year. Placing it visually at the center reinforces priority alignment when competing tasks ask for your time.",
+            summaryHi = "आपका सबसे बड़ा सपना इस वर्ष की मुख्य प्राथमिकता है। इसे Vision Board के केंद्र (Center Focus) में रखने से हर दिन आपको अपनी मुख्य दिशा याद रहती है।",
             keyTakeawaysEn = listOf(
-                "Choose one flagship 2027 goal as Center Focus.",
+                "Choose one flagship annual goal as Center Focus.",
                 "Link at least 2 SMART goals directly to it.",
                 "Check progress on your center dream every Sunday."
             ),
             keyTakeawaysHi = listOf(
-                "2027 के लिए एक मुख्य सपना Center Focus चुनें।",
+                "इस वर्ष के लिए एक मुख्य सपना Center Focus चुनें।",
                 "उससे कम से कम 2 SMART Goals जोड़ें।",
                 "हर रविवार उसकी प्रगति की समीक्षा करें।"
             )
@@ -186,8 +186,8 @@ object LearningContent {
             number = 11,
             titleEn = "Chapter 11 – Personal Manifesto",
             titleHi = "अध्याय 11 – Personal Manifesto",
-            summaryEn = "A Personal Manifesto defines your identity, non-negotiable values, and standards of behavior. When motivation dips, your manifesto reminds you who you chose to become in 2027.",
-            summaryHi = "Personal Manifesto आपके चरित्र, मूल्यों और जीवन के सिद्धांतों का घोषणापत्र है। जब उत्साह कम हो, तब यह आपको याद दिलाता है कि आप 2027 में क्या बनना चाहते हैं।",
+            summaryEn = "A Personal Manifesto defines your identity, non-negotiable values, and standards of behavior. When motivation dips, your manifesto reminds you who you chose to become this year.",
+            summaryHi = "Personal Manifesto आपके चरित्र, मूल्यों और जीवन के सिद्धांतों का घोषणापत्र है। जब उत्साह कम हो, तब यह आपको याद दिलाता है कि आप इस साल क्या बनना चाहते हैं।",
             keyTakeawaysEn = listOf(
                 "Identity-based habits outlast temporary willpower.",
                 "Write in the present tense with calm ownership.",
@@ -220,8 +220,8 @@ object LearningContent {
             number = 13,
             titleEn = "Chapter 13 – Monthly Goal Review",
             titleHi = "अध्याय 13 – Monthly Goal Review",
-            summaryEn = "At the end of every month in 2027, review completed goals, missed targets, actual ₹ savings, and lessons learned. Honest monthly course correction turns an average year into a breakthrough year.",
-            summaryHi = "2027 के हर महीने के अंत में अपने पूरे हुए लक्ष्य, अधूरे काम, वास्तविक ₹ बचत और सीखे गए सबक लिखें। समय पर सुधार ही पूरे साल को सफल बनाता है।",
+            summaryEn = "At the end of every month, review completed goals, missed targets, actual ₹ savings, and lessons learned. Honest monthly course correction turns an average year into a breakthrough year.",
+            summaryHi = "हर महीने के अंत में अपने पूरे हुए लक्ष्य, अधूरे काम, वास्तविक ₹ बचत और सीखे गए सबक लिखें। समय पर सुधार ही पूरे साल को सफल बनाता है।",
             keyTakeawaysEn = listOf(
                 "Measure progress objectively, not emotionally.",
                 "Identify root bottlenecks behind missed actions.",
@@ -237,7 +237,7 @@ object LearningContent {
             number = 14,
             titleEn = "Chapter 14 – Dream Achievement Planning",
             titleHi = "अध्याय 14 – Dream Achievement Planning",
-            summaryEn = "Every big 2027 vision is built bottom-up: Annual Goal → Quarterly Milestone → Monthly Target → Weekly Review → Daily Action. Focus on winning today's checklist.",
+            summaryEn = "Every big annual vision is built bottom-up: Annual Goal → Quarterly Milestone → Monthly Target → Weekly Review → Daily Action. Focus on winning today's checklist.",
             summaryHi = "हर बड़ा सपना नीचे से ऊपर बनता है: वार्षिक लक्ष्य → तिमाही पड़ाव → मासिक लक्ष्य → साप्ताहिक समीक्षा → दैनिक कार्य। आज के छोटे कदम को जीतें।",
             keyTakeawaysEn = listOf(
                 "Break intimidating goals into 15-minute daily actions.",

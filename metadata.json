@@ -1,6 +1,6 @@
 {
-  "name": "Vision 2027",
-  "description": "Vision Board 2027 – Design Your Dream Life. Visualize dreams, set SMART goals, track daily habits, plan finances, write gratitude journals, and get AI life coaching.",
+  "name": "Vision Board",
+  "description": "Vision Board – Design Your Dream Life. Visualize dreams, set SMART goals, track daily habits, plan finances, write gratitude journals, and get AI life coaching.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

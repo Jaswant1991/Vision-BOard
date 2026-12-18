@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Private user settings and onboarding profile for Vision Board 2027.",
+      "description": "Private user settings, active vision board year, and onboarding profile for Vision Board.",
       "type": "object",
       "properties": {
         "userId": { "type": "string" },
@@ -11,10 +11,11 @@
         "darkTheme": { "type": "boolean" },
         "remindersEnabled": { "type": "boolean" },
         "seededStarterData": { "type": "boolean" },
+        "activeYear": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["userId", "fullName", "preferredLanguage", "darkTheme", "remindersEnabled", "seededStarterData", "createdAt", "updatedAt"]
+      "required": ["userId", "fullName", "preferredLanguage", "darkTheme", "remindersEnabled", "seededStarterData", "activeYear", "createdAt", "updatedAt"]
     },
     "VisionDream": {
       "title": "VisionDream",

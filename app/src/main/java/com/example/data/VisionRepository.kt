@@ -48,8 +48,8 @@ class VisionRepository(
                     .sortedWith(compareByDescending<VisionDream> { it.centerFocus }.thenBy { it.sortOrder })
             }
 
-    fun observeManifesto(uid: String): Flow<PersonalManifesto?> =
-        userDoc(uid).collection("manifestos").document("2027").snapshots()
+    fun observeManifesto(uid: String, year: Int): Flow<PersonalManifesto?> =
+        userDoc(uid).collection("manifestos").document(year.toString()).snapshots()
             .map { it.toObject(PersonalManifesto::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
 
     fun observeGoals(uid: String): Flow<List<SmartGoal>> =
@@ -79,8 +79,8 @@ class VisionRepository(
                     .sortedByDescending { it.dateKey }
             }
 
-    fun observeFinanceProfile(uid: String): Flow<FinanceProfile?> =
-        userDoc(uid).collection("finance_profile").document("2027").snapshots()
+    fun observeFinanceProfile(uid: String, year: Int): Flow<FinanceProfile?> =
+        userDoc(uid).collection("finance_profile").document(year.toString()).snapshots()
             .map { it.toObject(FinanceProfile::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE) }
 
     fun observeFinanceTransactions(uid: String): Flow<List<FinanceTransaction>> =
@@ -117,9 +117,14 @@ class VisionRepository(
                     .sortedBy { it.monthKey }
             }
 
-    suspend fun ensureProfileAndSeedStarter(uid: String, displayName: String): Result<Unit> =
+    suspend fun ensureProfileAndSeedStarter(
+        uid: String,
+        displayName: String,
+        initialYear: Int = FormatUtils.currentYear()
+    ): Result<Unit> =
         safeWrite(OperationType.WRITE, "users/$uid") {
             val verifiedUid = requireVerifiedUid(uid)
+            val safeYear = initialYear.coerceIn(2020, 2050).toLong()
             val snap = userDoc(verifiedUid).get().await()
             if (!snap.exists()) {
                 val cleanName = displayName.ifBlank { "Dreamer" }.take(100)
@@ -130,21 +135,47 @@ class VisionRepository(
                     "darkTheme" to false,
                     "remindersEnabled" to true,
                     "seededStarterData" to true,
+                    "activeYear" to safeYear,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 )
                 userDoc(verifiedUid).set(profilePayload).await()
-                StarterSeeder.seedAll(db, verifiedUid, cleanName)
+                StarterSeeder.seedAll(db, verifiedUid, cleanName, safeYear.toInt())
             } else {
                 val seeded = snap.getBoolean("seededStarterData") ?: false
+                val hasActiveYear = snap.getLong("activeYear") != null
+                val targetYear = (snap.getLong("activeYear") ?: safeYear).coerceIn(2020L, 2050L)
                 if (!seeded) {
                     val cleanName = snap.getString("fullName")?.ifBlank { displayName } ?: displayName
-                    StarterSeeder.seedAll(db, verifiedUid, cleanName.ifBlank { "Dreamer" })
+                    StarterSeeder.seedAll(db, verifiedUid, cleanName.ifBlank { "Dreamer" }, targetYear.toInt())
                     userDoc(verifiedUid).update(
-                        mapOf("seededStarterData" to true, "updatedAt" to FieldValue.serverTimestamp())
+                        mapOf(
+                            "seededStarterData" to true,
+                            "activeYear" to targetYear,
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
+                    ).await()
+                } else if (!hasActiveYear) {
+                    userDoc(verifiedUid).update(
+                        mapOf(
+                            "activeYear" to targetYear,
+                            "updatedAt" to FieldValue.serverTimestamp()
+                        )
                     ).await()
                 }
             }
+        }
+
+    suspend fun updateActiveYear(uid: String, year: Int): Result<Unit> =
+        safeWrite(OperationType.UPDATE, "users/$uid") {
+            val verifiedUid = requireVerifiedUid(uid)
+            val safeYear = year.coerceIn(2020, 2050).toLong()
+            userDoc(verifiedUid).update(
+                mapOf(
+                    "activeYear" to safeYear,
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
         }
 
     suspend fun updateUserPreferences(
@@ -152,7 +183,8 @@ class VisionRepository(
         fullName: String,
         preferredLanguage: String,
         darkTheme: Boolean,
-        remindersEnabled: Boolean
+        remindersEnabled: Boolean,
+        activeYear: Int = FormatUtils.currentYear()
     ): Result<Unit> = safeWrite(OperationType.UPDATE, "users/$uid") {
         val verifiedUid = requireVerifiedUid(uid)
         val lang = if (preferredLanguage == "hi") "hi" else "en"
@@ -162,6 +194,7 @@ class VisionRepository(
                 "preferredLanguage" to lang,
                 "darkTheme" to darkTheme,
                 "remindersEnabled" to remindersEnabled,
+                "activeYear" to activeYear.coerceIn(2020, 2050).toLong(),
                 "updatedAt" to FieldValue.serverTimestamp()
             )
         ).await()
@@ -231,12 +264,13 @@ class VisionRepository(
         }
 
     suspend fun saveManifesto(uid: String, manifesto: PersonalManifesto): Result<Unit> {
-        val docRef = userDoc(uid).collection("manifestos").document("2027")
+        val safeYear = manifesto.year.coerceIn(2020L, 2050L)
+        val docRef = userDoc(uid).collection("manifestos").document(safeYear.toString())
         return safeWrite(OperationType.WRITE, docRef.path) {
             val verifiedUid = requireVerifiedUid(uid)
             val snap = docRef.get().await()
             val fields = mapOf(
-                "year" to manifesto.year.coerceIn(2025L, 2035L),
+                "year" to safeYear,
                 "whoAmI" to manifesto.whoAmI.take(1000),
                 "personToBecome" to manifesto.personToBecome.take(1000),
                 "lifePurpose" to manifesto.lifePurpose.take(1000),
@@ -428,8 +462,9 @@ class VisionRepository(
         }
     }
 
-    suspend fun saveFinanceProfile(uid: String, fp: FinanceProfile): Result<Unit> {
-        val docRef = userDoc(uid).collection("finance_profile").document("2027")
+    suspend fun saveFinanceProfile(uid: String, fp: FinanceProfile, year: Int = FormatUtils.currentYear()): Result<Unit> {
+        val safeYear = year.coerceIn(2020, 2050)
+        val docRef = userDoc(uid).collection("finance_profile").document(safeYear.toString())
         return safeWrite(OperationType.WRITE, docRef.path) {
             val verifiedUid = requireVerifiedUid(uid)
             val snap = docRef.get().await()

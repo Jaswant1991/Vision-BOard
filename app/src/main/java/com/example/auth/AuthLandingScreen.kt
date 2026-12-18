@@ -21,26 +21,30 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.ui.components.YearPickerDialog
 import com.example.ui.theme.*
 
 @Composable
 fun AuthLandingScreen(
+    selectedYear: Int,
+    onYearChange: (Int) -> Unit,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     onAuthSuccess: () -> Unit
 ) {
     var isHindi by remember { mutableStateOf(true) }
     var authError by remember { mutableStateOf<String?>(null) }
+    var showYearDialog by remember { mutableStateOf(false) }
 
     val dreamCards = listOf(
-        "🏡" to (if (isHindi) "Dream House" else "Dream House"),
-        "🚘" to (if (isHindi) "Dream Car" else "Dream Car"),
-        "💰" to (if (isHindi) "Financial Freedom" else "Financial Freedom"),
-        "✈️" to (if (isHindi) "International Travel" else "International Travel"),
-        "❤️" to (if (isHindi) "Happy Family" else "Happy Family"),
-        "🚀" to (if (isHindi) "Successful Career" else "Successful Career"),
-        "💪" to (if (isHindi) "Good Health" else "Good Health"),
-        "🧘" to (if (isHindi) "Peaceful Life" else "Peaceful Life")
+        "🏡" to "Dream House",
+        "🚘" to "Dream Car",
+        "💰" to "Financial Freedom",
+        "✈️" to "International Travel",
+        "❤️" to "Happy Family",
+        "🚀" to "Successful Career",
+        "💪" to "Good Health",
+        "🧘" to "Peaceful Life"
     )
 
     Scaffold(
@@ -50,7 +54,8 @@ fun AuthLandingScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .testTag("auth_landing_screen"),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -79,7 +84,7 @@ fun AuthLandingScreen(
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(
-                                "VISION BOARD 2027",
+                                "VISION BOARD $selectedYear",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -121,7 +126,7 @@ fun AuthLandingScreen(
                     Box(modifier = Modifier.fillMaxWidth()) {
                         Image(
                             painter = painterResource(id = R.drawable.img_vision_hero),
-                            contentDescription = "Vision Board 2027 Hero Banner",
+                            contentDescription = "Vision Board $selectedYear Hero Banner",
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(220.dp),
@@ -150,7 +155,7 @@ fun AuthLandingScreen(
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Text(
-                                    text = "VISION BOARD 2027 – DESIGN YOUR DREAM LIFE",
+                                    text = "VISION BOARD $selectedYear – DESIGN YOUR DREAM LIFE",
                                     color = LuxuryGoldBright,
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -158,7 +163,7 @@ fun AuthLandingScreen(
                             }
                             Spacer(Modifier.height(8.dp))
                             Text(
-                                text = if (isHindi) "2027 को बनाएं अपनी Dream Life का साल!" else "Make 2027 the Year You Design Your Dream Life!",
+                                text = if (isHindi) "$selectedYear को बनाएं अपनी Dream Life का साल!" else "Make $selectedYear the Year You Design Your Dream Life!",
                                 style = MaterialTheme.typography.headlineLarge,
                                 color = Color.White
                             )
@@ -168,7 +173,7 @@ fun AuthLandingScreen(
             }
 
             item {
-                // Google Sign-In CTA Card
+                // Google Sign-In CTA Card with Editable Planning Year
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = DeepNavy,
@@ -181,7 +186,7 @@ fun AuthLandingScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
-                            text = if (isHindi) "अपना निजी 2027 Vision Board शुरू करें" else "Launch Your Private 2027 Workspace",
+                            text = if (isHindi) "अपना निजी $selectedYear Vision Board शुरू करें" else "Launch Your Private $selectedYear Workspace",
                             style = MaterialTheme.typography.titleLarge,
                             color = LuxuryGoldBright
                         )
@@ -194,6 +199,55 @@ fun AuthLandingScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color(0xFFCBD5E1)
                         )
+
+                        // Editable Year Bar on Login Card
+                        Surface(
+                            color = Color.White.copy(alpha = 0.08f),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = if (isHindi) "सक्रिय विज़न वर्ष" else "Vision Board Year",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFCBD5E1)
+                                    )
+                                    Text(
+                                        text = "$selectedYear",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = LuxuryGoldBright
+                                    )
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(
+                                        onClick = { onYearChange((selectedYear - 1).coerceIn(2020, 2050)) },
+                                        enabled = selectedYear > 2020,
+                                        modifier = Modifier.testTag("landing_year_dec")
+                                    ) {
+                                        Icon(Icons.Default.Remove, contentDescription = "Previous year", tint = SoftWhite)
+                                    }
+                                    AssistChip(
+                                        onClick = { showYearDialog = true },
+                                        label = { Text(if (isHindi) "बदलें ✎" else "Edit ✎", color = LuxuryGoldBright) },
+                                        modifier = Modifier.testTag("landing_year_edit")
+                                    )
+                                    IconButton(
+                                        onClick = { onYearChange((selectedYear + 1).coerceIn(2020, 2050)) },
+                                        enabled = selectedYear < 2050,
+                                        modifier = Modifier.testTag("landing_year_inc")
+                                    ) {
+                                        Icon(Icons.Default.Add, contentDescription = "Next year", tint = SoftWhite)
+                                    }
+                                }
+                            }
+                        }
+
                         GoogleSignInButton(
                             label = if (isHindi) "Google से साइन इन करें (Continue)" else "Sign in with Google",
                             onAuthSuccess = {
@@ -275,7 +329,7 @@ fun AuthLandingScreen(
 
             item {
                 Text(
-                    text = if (isHindi) "अपने Dream Life स्तंभ चुनें" else "Design Every Pillar of Your 2027 Dream Life",
+                    text = if (isHindi) "अपने $selectedYear Dream Life स्तंभ चुनें" else "Design Every Pillar of Your $selectedYear Dream Life",
                     style = MaterialTheme.typography.titleMedium
                 )
             }
@@ -318,5 +372,17 @@ fun AuthLandingScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+
+    if (showYearDialog) {
+        YearPickerDialog(
+            currentYear = selectedYear,
+            isHindi = isHindi,
+            onDismiss = { showYearDialog = false },
+            onSave = { yr ->
+                onYearChange(yr)
+                showYearDialog = false
+            }
+        )
     }
 }

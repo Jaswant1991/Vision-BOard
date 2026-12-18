@@ -25,6 +25,7 @@ import com.example.ui.theme.*
 @Composable
 fun FinancePlannerScreen(
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     financeProfile: FinanceProfile?,
     transactions: List<FinanceTransaction>,
     onSaveFinanceProfile: (FinanceProfile) -> Unit,
@@ -32,19 +33,19 @@ fun FinancePlannerScreen(
     onDeleteTransaction: (String) -> Unit
 ) {
     val fp = financeProfile ?: FinanceProfile()
-    var monthlyIncome by remember(fp) { mutableStateOf(fp.monthlyIncomeInr.toString()) }
-    var additionalIncome by remember(fp) { mutableStateOf(fp.additionalIncomeInr.toString()) }
-    var monthlyExpenses by remember(fp) { mutableStateOf(fp.monthlyExpensesInr.toString()) }
-    var emi by remember(fp) { mutableStateOf(fp.emiInr.toString()) }
-    var totalDebt by remember(fp) { mutableStateOf(fp.totalDebtInr.toString()) }
-    var debtPaid by remember(fp) { mutableStateOf(fp.debtPaidInr.toString()) }
-    var monthlySavings by remember(fp) { mutableStateOf(fp.monthlySavingsInr.toString()) }
-    var emergencyFund by remember(fp) { mutableStateOf(fp.emergencyFundInr.toString()) }
-    var investmentContrib by remember(fp) { mutableStateOf(fp.investmentContribInr.toString()) }
-    var annualTarget by remember(fp) { mutableStateOf(fp.annualSavingsTargetInr.toString()) }
-    var houseBudget by remember(fp) { mutableStateOf(fp.dreamHouseBudgetInr.toString()) }
-    var carBudget by remember(fp) { mutableStateOf(fp.dreamCarBudgetInr.toString()) }
-    var travelBudget by remember(fp) { mutableStateOf(fp.travelBudgetInr.toString()) }
+    var monthlyIncome by remember(fp, activeYear) { mutableStateOf(fp.monthlyIncomeInr.toString()) }
+    var additionalIncome by remember(fp, activeYear) { mutableStateOf(fp.additionalIncomeInr.toString()) }
+    var monthlyExpenses by remember(fp, activeYear) { mutableStateOf(fp.monthlyExpensesInr.toString()) }
+    var emi by remember(fp, activeYear) { mutableStateOf(fp.emiInr.toString()) }
+    var totalDebt by remember(fp, activeYear) { mutableStateOf(fp.totalDebtInr.toString()) }
+    var debtPaid by remember(fp, activeYear) { mutableStateOf(fp.debtPaidInr.toString()) }
+    var monthlySavings by remember(fp, activeYear) { mutableStateOf(fp.monthlySavingsInr.toString()) }
+    var emergencyFund by remember(fp, activeYear) { mutableStateOf(fp.emergencyFundInr.toString()) }
+    var investmentContrib by remember(fp, activeYear) { mutableStateOf(fp.investmentContribInr.toString()) }
+    var annualTarget by remember(fp, activeYear) { mutableStateOf(fp.annualSavingsTargetInr.toString()) }
+    var houseBudget by remember(fp, activeYear) { mutableStateOf(fp.dreamHouseBudgetInr.toString()) }
+    var carBudget by remember(fp, activeYear) { mutableStateOf(fp.dreamCarBudgetInr.toString()) }
+    var travelBudget by remember(fp, activeYear) { mutableStateOf(fp.travelBudgetInr.toString()) }
 
     var showTxDialog by remember { mutableStateOf(false) }
 
@@ -55,7 +56,7 @@ fun FinancePlannerScreen(
     val target = annualTarget.toLongOrNull() ?: 0L
     val savedSoFar = (emergencyFund.toLongOrNull() ?: 0L) + (monthlySavings.toLongOrNull() ?: 0L) + (investmentContrib.toLongOrNull() ?: 0L)
     val remainingTarget = (target - savedSoFar).coerceAtLeast(0L)
-    val monthsLeft = ((FormatUtils.daysRemainingIn2027() / 30).coerceIn(1, 12))
+    val monthsLeft = ((FormatUtils.daysRemainingInYear(activeYear) / 30).coerceIn(1, 12))
     val requiredMonthly = remainingTarget / monthsLeft
     val finGoalPct = if (target <= 0L) 0 else ((savedSoFar * 100L) / target).toInt().coerceIn(0, 100)
     val debtTotalVal = totalDebt.toLongOrNull() ?: 0L
@@ -71,7 +72,7 @@ fun FinancePlannerScreen(
     ) {
         item {
             Text(
-                if (isHindi) "आर्थिक स्वतंत्रता योजना 2027 (₹)" else "Financial Freedom Planner 2027",
+                if (isHindi) "आर्थिक स्वतंत्रता योजना $activeYear (₹)" else "Financial Freedom Planner $activeYear",
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
@@ -160,7 +161,7 @@ fun FinancePlannerScreen(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumField("Investments/mo", investmentContrib, { investmentContrib = it }, Modifier.weight(1f))
-                        NumField("2027 Target", annualTarget, { annualTarget = it }, Modifier.weight(1f))
+                        NumField("$activeYear Target", annualTarget, { annualTarget = it }, Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NumField("Dream House ₹", houseBudget, { houseBudget = it }, Modifier.weight(1f))
@@ -271,7 +272,7 @@ fun FinancePlannerScreen(
                             onAddTransaction(
                                 FinanceTransaction(
                                     dateStr = FormatUtils.todayDisplayDate(),
-                                    monthKey = FormatUtils.currentMonthKey(),
+                                    monthKey = FormatUtils.currentMonthKey(activeYear),
                                     txType = txType,
                                     category = category.trim().ifBlank { "General" },
                                     amountInr = amt,

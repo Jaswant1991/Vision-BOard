@@ -16,12 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.example.core.FormatUtils
 import com.example.model.ChatMessage
 import com.example.ui.theme.*
 
 @Composable
 fun AiCoachScreen(
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     messages: List<ChatMessage>,
     streamingText: String?,
     isLoading: Boolean,
@@ -31,10 +33,10 @@ fun AiCoachScreen(
     var inputText by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
 
-    val quickPrompts = remember(isHindi) {
+    val quickPrompts = remember(isHindi, activeYear) {
         if (isHindi) {
             listOf(
-                "मेरा 2027 का Personal Manifesto बनाओ।",
+                "मेरा $activeYear का Personal Manifesto बनाओ।",
                 "मैं अपनी Salary से Saving कैसे बढ़ाऊं?",
                 "मेरे Financial Goal का Monthly Action Plan बनाओ।",
                 "मेरी Daily Routine बेहतर बनाओ।",
@@ -43,7 +45,7 @@ fun AiCoachScreen(
             )
         } else {
             listOf(
-                "Create my 2027 Personal Manifesto.",
+                "Create my $activeYear Personal Manifesto.",
                 "How can I increase my monthly ₹ savings?",
                 "Build a Monthly Action Plan for my Financial Goal.",
                 "Optimize my Morning & Evening Daily Routine.",
@@ -77,7 +79,7 @@ fun AiCoachScreen(
                 Column {
                     Text("My Dream Life AI Coach", style = MaterialTheme.typography.titleMedium, color = LuxuryGoldBright)
                     Text(
-                        if (isHindi) "2027 स्मार्ट गोल, फाइनेंस और अनुशासन मार्गदर्शक" else "2027 SMART Goal, Habit & Financial Planning Assistant",
+                        if (isHindi) "$activeYear स्मार्ट गोल, फाइनेंस और अनुशासन मार्गदर्शक" else "$activeYear SMART Goal, Habit & Financial Planning Assistant",
                         style = MaterialTheme.typography.labelSmall
                     )
                 }

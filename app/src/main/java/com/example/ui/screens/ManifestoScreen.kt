@@ -13,12 +13,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.core.ExportUtils
+import com.example.core.FormatUtils
 import com.example.model.PersonalManifesto
 
 @Composable
 fun ManifestoScreen(
     userName: String,
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     manifesto: PersonalManifesto?,
     aiLoading: Boolean,
     onSaveManifesto: (PersonalManifesto) -> Unit,
@@ -26,22 +28,22 @@ fun ManifestoScreen(
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val base = manifesto ?: PersonalManifesto()
+    val base = manifesto ?: PersonalManifesto(year = activeYear.toLong())
 
-    var whoAmI by remember(manifesto) { mutableStateOf(base.whoAmI) }
-    var personToBecome by remember(manifesto) { mutableStateOf(base.personToBecome) }
-    var lifePurpose by remember(manifesto) { mutableStateOf(base.lifePurpose) }
-    var coreValues by remember(manifesto) { mutableStateOf(base.coreValues) }
-    var familyVision by remember(manifesto) { mutableStateOf(base.familyVision) }
-    var careerVision by remember(manifesto) { mutableStateOf(base.careerVision) }
-    var financialDefinition by remember(manifesto) { mutableStateOf(base.financialDefinition) }
-    var habitsToQuit by remember(manifesto) { mutableStateOf(base.habitsToQuit) }
-    var habitsToBuild by remember(manifesto) { mutableStateOf(base.habitsToBuild) }
-    var yearEndVision by remember(manifesto) { mutableStateOf(base.yearEndVision) }
-    var manifestoText by remember(manifesto) { mutableStateOf(base.manifestoText) }
+    var whoAmI by remember(manifesto, activeYear) { mutableStateOf(base.whoAmI) }
+    var personToBecome by remember(manifesto, activeYear) { mutableStateOf(base.personToBecome) }
+    var lifePurpose by remember(manifesto, activeYear) { mutableStateOf(base.lifePurpose) }
+    var coreValues by remember(manifesto, activeYear) { mutableStateOf(base.coreValues) }
+    var familyVision by remember(manifesto, activeYear) { mutableStateOf(base.familyVision) }
+    var careerVision by remember(manifesto, activeYear) { mutableStateOf(base.careerVision) }
+    var financialDefinition by remember(manifesto, activeYear) { mutableStateOf(base.financialDefinition) }
+    var habitsToQuit by remember(manifesto, activeYear) { mutableStateOf(base.habitsToQuit) }
+    var habitsToBuild by remember(manifesto, activeYear) { mutableStateOf(base.habitsToBuild) }
+    var yearEndVision by remember(manifesto, activeYear) { mutableStateOf(base.yearEndVision) }
+    var manifestoText by remember(manifesto, activeYear) { mutableStateOf(base.manifestoText) }
 
     fun currentModel() = base.copy(
-        year = 2027L,
+        year = activeYear.toLong(),
         whoAmI = whoAmI,
         personToBecome = personToBecome,
         lifePurpose = lifePurpose,
@@ -70,11 +72,11 @@ fun ManifestoScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        if (isHindi) "पर्सनल मेनिफेस्टो 2027" else "Personal Manifesto 2027",
+                        if (isHindi) "पर्सनल मेनिफेस्टो $activeYear" else "Personal Manifesto $activeYear",
                         style = MaterialTheme.typography.headlineLarge
                     )
                     Text(
-                        if (isHindi) "अपने जीवन के सिद्धांत और 2027 का संकल्प लिखें" else "Answer 10 guided questions to craft your 2027 commitment",
+                        if (isHindi) "अपने जीवन के सिद्धांत और $activeYear का संकल्प लिखें" else "Answer 10 guided questions to craft your $activeYear commitment",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -101,7 +103,7 @@ fun ManifestoScreen(
             Triple(if (isHindi) "7. मेरी Financial Freedom की परिभाषा क्या है?" else "7. What is my definition of Financial Freedom?", financialDefinition) { v: String -> financialDefinition = v },
             Triple(if (isHindi) "8. मैं किन गलत आदतों को छोड़ना चाहता हूं?" else "8. Which bad habits will I quit?", habitsToQuit) { v: String -> habitsToQuit = v },
             Triple(if (isHindi) "9. मैं कौन-सी नई आदतें अपनाना चाहता हूं?" else "9. Which new habits will I build?", habitsToBuild) { v: String -> habitsToBuild = v },
-            Triple(if (isHindi) "10. 31 December 2027 को मैं अपनी जिंदगी कैसी देखना चाहता हूं?" else "10. How do I see my life on 31 Dec 2027?", yearEndVision) { v: String -> yearEndVision = v }
+            Triple(if (isHindi) "10. 31 December $activeYear को मैं अपनी जिंदगी कैसी देखना चाहता हूं?" else "10. How do I see my life on 31 Dec $activeYear?", yearEndVision) { v: String -> yearEndVision = v }
         )
 
         prompts.forEach { (label, value, setter) ->
@@ -123,7 +125,7 @@ fun ManifestoScreen(
             ) {
                 OutlinedButton(
                     onClick = {
-                        manifestoText = buildTemplateManifesto(currentModel(), isHindi)
+                        manifestoText = buildTemplateManifesto(currentModel(), isHindi, activeYear)
                     },
                     modifier = Modifier
                         .weight(1f)
@@ -167,7 +169,7 @@ fun ManifestoScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        if (isHindi) "मेरा अंतिम Personal Manifesto 2027" else "Your Personal Manifesto 2027",
+                        if (isHindi) "मेरा अंतिम Personal Manifesto $activeYear" else "Your Personal Manifesto $activeYear",
                         style = MaterialTheme.typography.titleMedium
                     )
                     OutlinedTextField(
@@ -193,7 +195,7 @@ fun ManifestoScreen(
     }
 }
 
-private fun buildTemplateManifesto(m: PersonalManifesto, isHindi: Boolean): String {
+private fun buildTemplateManifesto(m: PersonalManifesto, isHindi: Boolean, activeYear: Int): String {
     return if (isHindi) {
         """
         मैं अपने जीवन की जिम्मेदारी स्वयं लेता हूं। ${m.whoAmI}
@@ -204,11 +206,11 @@ private fun buildTemplateManifesto(m: PersonalManifesto, isHindi: Boolean): Stri
         आर्थिक स्वतंत्रता की मेरी परिभाषा: ${m.financialDefinition}
         
         मैं ${m.habitsToQuit.ifBlank { "समय की बर्बादी" }} छोड़कर ${m.habitsToBuild.ifBlank { "नियमित व्यायाम और सीखना" }} अपनाता हूं।
-        31 दिसंबर 2027 तक: ${m.yearEndVision.ifBlank { "2027 मेरे विकास, अनुशासन और सकारात्मक बदलाव का साल है।" }}
+        31 दिसंबर $activeYear तक: ${m.yearEndVision.ifBlank { "$activeYear मेरे विकास, अनुशासन और सकारात्मक बदलाव का साल है।" }}
         """.trimIndent()
     } else {
         """
-        I take full ownership of my life and my 2027 choices. ${m.whoAmI}
+        I take full ownership of my life and my $activeYear choices. ${m.whoAmI}
         
         Every day I practice becoming ${m.personToBecome.ifBlank { "calm, disciplined, and purposeful" }}, anchored in my core values: ${m.coreValues.ifBlank { "Integrity, Health, and Consistency" }}.
         
@@ -218,7 +220,7 @@ private fun buildTemplateManifesto(m: PersonalManifesto, isHindi: Boolean): Stri
         
         I am letting go of ${m.habitsToQuit.ifBlank { "distractions and impulse habits" }} and committing daily to ${m.habitsToBuild.ifBlank { "morning planning, exercise, and skill growth" }}.
         
-        On 31 December 2027: ${m.yearEndVision.ifBlank { "2027 is my year of disciplined execution and meaningful progress." }}
+        On 31 December $activeYear: ${m.yearEndVision.ifBlank { "$activeYear is my year of disciplined execution and meaningful progress." }}
         """.trimIndent()
     }
 }

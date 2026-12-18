@@ -34,7 +34,7 @@ class AiCoachRepository {
             },
             systemInstruction = content {
                 text(
-                    "You are 'My Dream Life AI Coach' inside the Vision Board 2027 app. " +
+                    "You are 'My Dream Life AI Coach' inside the Vision Board app. " +
                         "Help users convert dreams into realistic SMART goals, action plans, Personal Manifestos, " +
                         "habit consistency strategies, and Indian Rupee (₹) savings plans. " +
                         "Be warm, practical, scientifically grounded, and never claim visualization alone guarantees success. " +
@@ -137,11 +137,12 @@ class AiCoachRepository {
     suspend fun streamManifestoDraft(
         manifesto: PersonalManifesto,
         isHindi: Boolean,
+        activeYear: Int = FormatUtils.currentYear(),
         onDelta: (String) -> Unit
     ): String {
         val langHint = if (isHindi) "Write in inspiring, clear Hindi (Devanagari script)." else "Write in clear, grounded, inspiring English."
         val prompt = """
-            Generate a cohesive, action-oriented 2027 Personal Manifesto (6 to 9 short paragraphs, first person) based on these reflections:
+            Generate a cohesive, action-oriented $activeYear Personal Manifesto (6 to 9 short paragraphs, first person) based on these reflections:
             - Who am I: ${manifesto.whoAmI}
             - Person to become: ${manifesto.personToBecome}
             - Life purpose: ${manifesto.lifePurpose}
@@ -151,7 +152,7 @@ class AiCoachRepository {
             - Financial freedom definition: ${manifesto.financialDefinition}
             - Habits to quit: ${manifesto.habitsToQuit}
             - Habits to build: ${manifesto.habitsToBuild}
-            - 31 Dec 2027 vision: ${manifesto.yearEndVision}
+            - 31 Dec $activeYear vision: ${manifesto.yearEndVision}
             $langHint
             Emphasize personal responsibility, discipline, and steady daily action.
         """.trimIndent()
@@ -172,11 +173,12 @@ class AiCoachRepository {
     suspend fun generateStructuredSmartGoal(
         dreamTitle: String,
         goalIdea: String,
-        isHindi: Boolean
+        isHindi: Boolean,
+        activeYear: Int = FormatUtils.currentYear()
     ): SmartGoal {
         val langNote = if (isHindi) "Use clear Hindi or Hinglish for descriptions." else "Use clear English."
         val prompt = """
-            Convert this 2027 aspiration into a measurable SMART Goal for 2027.
+            Convert this $activeYear aspiration into a measurable SMART Goal for $activeYear.
             Linked Dream: $dreamTitle
             Goal Idea: $goalIdea
             $langNote
@@ -198,7 +200,7 @@ class AiCoachRepository {
             currentValue = 0.0,
             unit = json.optString("unit", "%"),
             startDate = FormatUtils.todayDisplayDate(),
-            targetDate = "31-12-2027",
+            targetDate = FormatUtils.yearEndDisplayDate(activeYear),
             priority = "High",
             whyMatters = json.optString("whyMatters", ""),
             challenges = json.optString("challenges", ""),

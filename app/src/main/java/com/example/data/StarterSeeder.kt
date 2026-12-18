@@ -7,10 +7,17 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 
 object StarterSeeder {
-    suspend fun seedAll(db: FirebaseFirestore, uid: String, userName: String) {
+    suspend fun seedAll(
+        db: FirebaseFirestore,
+        uid: String,
+        userName: String,
+        year: Int = FormatUtils.currentYear()
+    ) {
         val userRef = db.collection("users").document(uid)
         val batch = db.batch()
         val ts = FieldValue.serverTimestamp()
+        val yearStart = FormatUtils.yearStartDisplayDate(year)
+        val yearEnd = FormatUtils.yearEndDisplayDate(year)
 
         // 1. Starter Vision Board Dreams
         val dreams = listOf(
@@ -21,7 +28,7 @@ object StarterSeeder {
                 "imageUri" to "preset:house",
                 "whyImportant" to "A peaceful, sunlit home for my parents and family.",
                 "affirmation" to "I build steady financial strength every single month.",
-                "targetDate" to "31-12-2027",
+                "targetDate" to yearEnd,
                 "estimatedAmountInr" to 7500000L,
                 "priority" to "High",
                 "status" to "In Progress",
@@ -39,7 +46,7 @@ object StarterSeeder {
                 "imageUri" to "preset:travel",
                 "whyImportant" to "Broaden my perspective and create unforgettable family memories.",
                 "affirmation" to "I plan intentionally and travel debt-free.",
-                "targetDate" to "15-10-2027",
+                "targetDate" to "15-10-$year",
                 "estimatedAmountInr" to 250000L,
                 "priority" to "Medium",
                 "status" to "Visualizing",
@@ -55,9 +62,9 @@ object StarterSeeder {
                 "title" to "Peak Energy & Marathon Health",
                 "category" to "Health & Fitness",
                 "imageUri" to "preset:hero",
-                "whyImportant" to "Vibrant physical health fuels every other 2027 milestone.",
+                "whyImportant" to "Vibrant physical health fuels every other $year milestone.",
                 "affirmation" to "I honor my body with daily movement, sleep, and clean food.",
-                "targetDate" to "30-09-2027",
+                "targetDate" to "30-09-$year",
                 "estimatedAmountInr" to 35000L,
                 "priority" to "High",
                 "status" to "In Progress",
@@ -73,12 +80,12 @@ object StarterSeeder {
             batch.set(userRef.collection("dreams").document("starter_dream_${idx + 1}"), payload)
         }
 
-        // 2. Starter Personal Manifesto
+        // 2. Starter Personal Manifesto for active year
         batch.set(
-            userRef.collection("manifestos").document("2027"),
+            userRef.collection("manifestos").document(year.toString()),
             mapOf(
                 "userId" to uid,
-                "year" to 2027L,
+                "year" to year.toLong(),
                 "whoAmI" to "I am $userName, a focused builder of my own life.",
                 "personToBecome" to "Calm, disciplined, financially wise, and deeply present for my family.",
                 "lifePurpose" to "To grow every day, serve others with excellence, and live with integrity.",
@@ -88,8 +95,8 @@ object StarterSeeder {
                 "financialDefinition" to "Zero high-interest debt, strong emergency fund, and steady monthly savings.",
                 "habitsToQuit" to "Late-night doomscrolling and impulse spending",
                 "habitsToBuild" to "5:30 AM wake-up, 30-min exercise, expense tracking",
-                "yearEndVision" to "By 31 December 2027, I look back with pride at consistent daily action.",
-                "manifestoText" to "मैं अपने जीवन की जिम्मेदारी स्वयं लेता हूं।\nमैं हर दिन अपने स्वास्थ्य, परिवार, करियर और आर्थिक स्थिति को बेहतर बनाने के लिए प्रयास करता हूं।\nमैं अनुशासन, ईमानदारी और निरंतर सीखने को प्राथमिकता देता हूं।\nमैं अपने सपनों को स्पष्ट लक्ष्यों और नियमित प्रयासों में बदलता हूं।\n2027 मेरे विकास, अनुशासन और सकारात्मक बदलाव का साल है।",
+                "yearEndVision" to "By 31 December $year, I look back with pride at consistent daily action.",
+                "manifestoText" to "मैं अपने जीवन की जिम्मेदारी स्वयं लेता हूं।\nमैं हर दिन अपने स्वास्थ्य, परिवार, करियर और आर्थिक स्थिति को बेहतर बनाने के लिए प्रयास करता हूं।\nमैं अनुशासन, ईमानदारी और निरंतर सीखने को प्राथमिकता देता हूं।\nमैं अपने सपनों को स्पष्ट लक्ष्यों और नियमित प्रयासों में बदलता हूं।\n$year मेरे विकास, अनुशासन और सकारात्मक बदलाव का साल है।",
                 "createdAt" to ts,
                 "updatedAt" to ts
             )
@@ -100,14 +107,14 @@ object StarterSeeder {
             mapOf(
                 "userId" to uid,
                 "dreamId" to "starter_dream_1",
-                "goalName" to "Save ₹3,00,000 in 2027",
+                "goalName" to "Save ₹3,00,000 in $year",
                 "category" to "Money & Financial Freedom",
                 "startValue" to 0.0,
                 "targetValue" to 300000.0,
                 "currentValue" to 85000.0,
                 "unit" to "INR",
-                "startDate" to "01-01-2027",
-                "targetDate" to "31-12-2027",
+                "startDate" to yearStart,
+                "targetDate" to yearEnd,
                 "priority" to "High",
                 "whyMatters" to "Builds down-payment & emergency resilience.",
                 "challenges" to "Festival and impulse expenses",
@@ -122,14 +129,14 @@ object StarterSeeder {
             mapOf(
                 "userId" to uid,
                 "dreamId" to "starter_dream_3",
-                "goalName" to "Complete 200 Workouts in 2027",
+                "goalName" to "Complete 200 Workouts in $year",
                 "category" to "Health & Fitness",
                 "startValue" to 0.0,
                 "targetValue" to 200.0,
                 "currentValue" to 42.0,
                 "unit" to "Sessions",
-                "startDate" to "01-01-2027",
-                "targetDate" to "31-12-2027",
+                "startDate" to yearStart,
+                "targetDate" to yearEnd,
                 "priority" to "High",
                 "whyMatters" to "High energy improves focus and mood.",
                 "challenges" to "Busy workdays",
@@ -162,10 +169,10 @@ object StarterSeeder {
                     "goalId" to goalId,
                     "title" to title,
                     "frequency" to freq,
-                    "dueDate" to "31-12-2027",
+                    "dueDate" to yearEnd,
                     "priority" to "High",
                     "completed" to (idx == 4),
-                    "notes" to "Part of 2027 Dream-to-Action blueprint",
+                    "notes" to "Part of $year Dream-to-Action blueprint",
                     "createdAt" to ts,
                     "updatedAt" to ts
                 )
@@ -191,9 +198,9 @@ object StarterSeeder {
             )
         }
 
-        // 6. Starter Finance Profile
+        // 6. Starter Finance Profile for active year
         batch.set(
-            userRef.collection("finance_profile").document("2027"),
+            userRef.collection("finance_profile").document(year.toString()),
             mapOf(
                 "userId" to uid,
                 "monthlyIncomeInr" to 95000L,
@@ -221,7 +228,7 @@ object StarterSeeder {
             Triple("मैं अपनी आर्थिक स्थिति बेहतर बनाने के लिए सही निर्णय लेता हूं।", "Finance", "hi"),
             Triple("मैं अपने परिवार और स्वास्थ्य को प्राथमिकता देता हूं।", "Family", "hi"),
             Triple("I am committed to consistent action every single day.", "Discipline", "en"),
-            Triple("I am becoming a calmer, wiser, and stronger version of myself in 2027.", "Personal Growth", "en")
+            Triple("I am becoming a calmer, wiser, and stronger version of myself in $year.", "Personal Growth", "en")
         )
         affirmations.forEachIndexed { idx, (text, cat, lang) ->
             batch.set(
@@ -240,7 +247,7 @@ object StarterSeeder {
         }
 
         // 8. Starter Wheel of Life
-        val monthKey = FormatUtils.currentMonthKey()
+        val monthKey = FormatUtils.currentMonthKey(year)
         batch.set(
             userRef.collection("wheel").document(monthKey),
             mapOf(

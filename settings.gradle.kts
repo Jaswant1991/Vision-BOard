@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Vision 2027"
+rootProject.name = "Vision Board"
 
 include(":app")

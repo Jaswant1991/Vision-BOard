@@ -25,6 +25,7 @@ import com.example.ui.theme.*
 @Composable
 fun GoalsAndActionsScreen(
     isHindi: Boolean,
+    activeYear: Int = FormatUtils.currentYear(),
     initialTab: Int = 0,
     dreams: List<VisionDream>,
     goals: List<SmartGoal>,
@@ -70,7 +71,12 @@ fun GoalsAndActionsScreen(
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
-                            onClick = { editingGoal = SmartGoal() },
+                            onClick = {
+                                editingGoal = SmartGoal(
+                                    startDate = FormatUtils.yearStartDisplayDate(activeYear),
+                                    targetDate = FormatUtils.yearEndDisplayDate(activeYear)
+                                )
+                            },
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -104,7 +110,7 @@ fun GoalsAndActionsScreen(
                         EmptyStateBanner(
                             icon = Icons.Default.Flag,
                             title = if (isHindi) "अभी कोई SMART Goal नहीं है" else "No SMART Goals Yet",
-                            description = if (isHindi) "हर बड़े सपने को मापने योग्य और समयबद्ध लक्ष्य में बदलें।" else "Convert a dream into a measurable 2027 milestone."
+                            description = if (isHindi) "हर बड़े सपने को मापने योग्य और समयबद्ध लक्ष्य में बदलें।" else "Convert a dream into a measurable $activeYear milestone."
                         )
                     }
                 } else {
@@ -156,7 +162,11 @@ fun GoalsAndActionsScreen(
                                     horizontalArrangement = Arrangement.End
                                 ) {
                                     TextButton(onClick = {
-                                        editingAction = ActionStep(goalId = goal.id, frequency = "Weekly")
+                                        editingAction = ActionStep(
+                                            goalId = goal.id,
+                                            frequency = "Weekly",
+                                            dueDate = FormatUtils.yearEndDisplayDate(activeYear)
+                                        )
                                         selectedTab = 1
                                     }) {
                                         Text("+ Action")
@@ -202,7 +212,7 @@ fun GoalsAndActionsScreen(
                 }
                 item {
                     Button(
-                        onClick = { editingAction = ActionStep() },
+                        onClick = { editingAction = ActionStep(dueDate = FormatUtils.yearEndDisplayDate(activeYear)) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -279,6 +289,7 @@ fun GoalsAndActionsScreen(
 
     if (showAiGoalDialog) {
         AiSmartGoalDialog(
+            activeYear = activeYear,
             dreams = dreams,
             onDismiss = { showAiGoalDialog = false },
             onGenerate = { dreamId, dreamTitle, idea ->
@@ -436,6 +447,7 @@ private fun SmartGoalEditorDialog(
 
 @Composable
 private fun AiSmartGoalDialog(
+    activeYear: Int,
     dreams: List<VisionDream>,
     onDismiss: () -> Unit,
     onGenerate: (String, String, String) -> Unit
@@ -465,7 +477,7 @@ private fun AiSmartGoalDialog(
                 OutlinedTextField(
                     value = idea,
                     onValueChange = { idea = it },
-                    label = { Text("Describe your 2027 goal idea") },
+                    label = { Text("Describe your $activeYear goal idea") },
                     placeholder = { Text("e.g., Save ₹5L for emergency fund or run 10K") },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth()
@@ -474,7 +486,7 @@ private fun AiSmartGoalDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onGenerate(selectedDream?.id ?: "", selectedDream?.title ?: "2027 Growth", idea) },
+                onClick = { onGenerate(selectedDream?.id ?: "", selectedDream?.title ?: "$activeYear Growth", idea) },
                 enabled = idea.isNotBlank()
             ) { Text("Generate") }
         },

@@ -29,10 +29,12 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.auth.AuthLandingScreen
 import com.example.auth.attemptAutoSignIn
 import com.example.auth.signOut
+import com.example.core.FormatUtils
 import com.example.core.configureAppCheck
 import com.example.data.AiCoachRepository
 import com.example.data.VisionRepository
 import com.example.model.UiState
+import com.example.ui.components.YearPickerDialog
 import com.example.ui.screens.*
 import com.example.ui.theme.DeepNavy
 import com.example.ui.theme.LuxuryGold
@@ -104,6 +106,7 @@ private fun AppRoot() {
 
     val systemDark = isSystemInDarkTheme()
     var unauthDarkOverride by remember { mutableStateOf<Boolean?>(null) }
+    var preAuthYear by remember { mutableIntStateOf(FormatUtils.currentYear()) }
 
     LaunchedEffect(Unit) {
         if (auth.currentUser == null) {
@@ -121,6 +124,8 @@ private fun AppRoot() {
     if (user == null) {
         Vision2027Theme(darkTheme = unauthDarkOverride ?: systemDark) {
             AuthLandingScreen(
+                selectedYear = preAuthYear,
+                onYearChange = { yr -> preAuthYear = yr.coerceIn(2020, 2050) },
                 isDarkTheme = unauthDarkOverride ?: systemDark,
                 onToggleTheme = {
                     unauthDarkOverride = !(unauthDarkOverride ?: systemDark)
@@ -141,7 +146,8 @@ private fun AppRoot() {
                             repository = VisionRepository(db, auth),
                             aiRepository = AiCoachRepository(),
                             currentUserId = user.uid,
-                            initialDisplayName = user.displayName ?: user.email?.substringBefore("@") ?: "Dreamer"
+                            initialDisplayName = user.displayName ?: user.email?.substringBefore("@") ?: "Dreamer",
+                            initialYear = preAuthYear
                         )
                     }
                 }
@@ -170,11 +176,13 @@ private fun VisionAppShell(
     onSignOut: () -> Unit
 ) {
     var currentRoute by remember { mutableStateOf("dashboard") }
+    var showYearDialog by remember { mutableStateOf(false) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
     val profileState by viewModel.profileState.collectAsStateWithLifecycle()
+    val activeYear by viewModel.activeYear.collectAsStateWithLifecycle()
     val isHindi by viewModel.isHindi.collectAsStateWithLifecycle()
     val kpis by viewModel.kpis.collectAsStateWithLifecycle()
     val dreams by viewModel.dreams.collectAsStateWithLifecycle()
@@ -229,7 +237,7 @@ private fun VisionAppShell(
                         .padding(12.dp)
                 ) {
                     Text(
-                        "VISION BOARD 2027",
+                        "VISION BOARD $activeYear",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -239,6 +247,16 @@ private fun VisionAppShell(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+                    )
+                    AssistChip(
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            showYearDialog = true
+                        },
+                        label = {
+                            Text(if (isHindi) "वर्ष बदलें: $activeYear ✎" else "Active Year: $activeYear ✎")
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     ALL_MODULES.forEach { item ->
@@ -320,6 +338,12 @@ private fun VisionAppShell(
                                 }
                             },
                             actions = {
+                                AssistChip(
+                                    onClick = { showYearDialog = true },
+                                    label = { Text("$activeYear ✎") },
+                                    modifier = Modifier.testTag("topbar_year_button")
+                                )
+                                Spacer(Modifier.width(4.dp))
                                 FilterChip(
                                     selected = isHindi,
                                     onClick = { viewModel.toggleLanguage() },
@@ -393,27 +417,32 @@ private fun VisionAppShell(
                                 "dashboard" -> DashboardScreen(
                                     userName = displayName,
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     kpis = kpis,
                                     dreams = dreams,
                                     goals = goals,
                                     habits = habits,
                                     reviews = reviews,
                                     onNavigateRoute = { currentRoute = it },
-                                    onOpenAiCoach = { currentRoute = "ai_coach" }
+                                    onOpenAiCoach = { currentRoute = "ai_coach" },
+                                    onEditYear = { showYearDialog = true }
                                 )
                                 "vision_board" -> VisionBoardScreen(
                                     userName = displayName,
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     dreams = dreams,
                                     onSaveDream = viewModel::saveDream,
                                     onSetCenterDream = viewModel::setCenterDream,
                                     onMoveOrder = viewModel::moveDreamOrder,
                                     onDeleteDream = viewModel::deleteDream,
+                                    onEditYear = { showYearDialog = true },
                                     onShowMessage = viewModel::showToast
                                 )
                                 "manifesto" -> ManifestoScreen(
                                     userName = displayName,
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     manifesto = manifesto,
                                     aiLoading = aiManifestoLoading,
                                     onSaveManifesto = viewModel::saveManifesto,
@@ -422,6 +451,7 @@ private fun VisionAppShell(
                                 )
                                 "goals", "actions" -> GoalsAndActionsScreen(
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     initialTab = if (currentRoute == "actions") 1 else 0,
                                     dreams = dreams,
                                     goals = goals,
@@ -446,6 +476,7 @@ private fun VisionAppShell(
                                 )
                                 "finance" -> FinancePlannerScreen(
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     financeProfile = financeProfile,
                                     transactions = financeTransactions,
                                     onSaveFinanceProfile = viewModel::saveFinanceProfile,
@@ -454,6 +485,7 @@ private fun VisionAppShell(
                                 )
                                 "affirmations", "journal" -> AffirmationsAndJournalScreen(
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     initialTab = if (currentRoute == "journal") 1 else 0,
                                     affirmations = affirmations,
                                     journals = journals,
@@ -464,6 +496,7 @@ private fun VisionAppShell(
                                 )
                                 "wheel", "reviews" -> WheelAndReviewScreen(
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     initialTab = if (currentRoute == "reviews") 1 else 0,
                                     wheelSnapshots = wheelSnapshots,
                                     reviews = reviews,
@@ -474,6 +507,7 @@ private fun VisionAppShell(
                                 "templates" -> PrintableTemplatesScreen(
                                     userName = displayName,
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     dreams = dreams,
                                     manifesto = manifesto,
                                     goals = goals,
@@ -488,6 +522,7 @@ private fun VisionAppShell(
                                 )
                                 "ai_coach" -> AiCoachScreen(
                                     isHindi = isHindi,
+                                    activeYear = activeYear,
                                     messages = chatMessages,
                                     streamingText = coachStreamingText,
                                     isLoading = coachLoading,
@@ -497,6 +532,7 @@ private fun VisionAppShell(
                                 "settings" -> SettingsScreen(
                                     userEmail = user.email ?: "",
                                     profile = profile,
+                                    activeYear = activeYear,
                                     effectiveDarkTheme = profile?.darkTheme ?: systemDark,
                                     onSavePreferences = viewModel::updatePreferences,
                                     onSignOut = onSignOut
@@ -507,5 +543,17 @@ private fun VisionAppShell(
                 }
             }
         }
+    }
+
+    if (showYearDialog) {
+        YearPickerDialog(
+            currentYear = activeYear,
+            isHindi = isHindi,
+            onDismiss = { showYearDialog = false },
+            onSave = { newYear ->
+                viewModel.updateActiveYear(newYear)
+                showYearDialog = false
+            }
+        )
     }
 }
